@@ -86,6 +86,9 @@ class FLauncherApp extends StatelessWidget {
           shortcuts: {
             ...WidgetsApp.defaultShortcuts,
             SingleActivator(LogicalKeyboardKey.select): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.settings): OpenSettingsIntent(),
+            // Vendor specific "gears" button (e.g. TCL remotes send Android keycode 4077)
+            SingleActivator(LogicalKeyboardKey(LogicalKeyboardKey.androidPlane + 4077)): OpenSettingsIntent(),
             SingleActivator(LogicalKeyboardKey.gameButtonB): PrioritizedIntents(orderedIntents: [
               DismissIntent(),
               BackIntent(),
@@ -129,7 +132,13 @@ class FLauncherApp extends StatelessWidget {
                 }
                 return shouldPop;
               },
-              child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: FLauncher()),
+              child: Actions(
+                actions: {
+                  BackIntent: BackAction(context, systemNavigator: true),
+                  OpenSettingsIntent: OpenSettingsAction(context),
+                },
+                child: FLauncher(),
+              ),
             ),
           ),
         ),
