@@ -29,6 +29,8 @@ class WatchNextProgram {
   final String intentUri;
   final int playbackPositionMillis;
   final int durationMillis;
+  final String? season;
+  final String? episode;
 
   WatchNextProgram(
     this.id,
@@ -38,6 +40,8 @@ class WatchNextProgram {
     this.intentUri,
     this.playbackPositionMillis,
     this.durationMillis,
+    this.season,
+    this.episode,
   );
 
   factory WatchNextProgram.fromMap(Map<dynamic, dynamic> map) => WatchNextProgram(
@@ -48,12 +52,41 @@ class WatchNextProgram {
         map["intentUri"],
         map["playbackPositionMillis"] ?? 0,
         map["durationMillis"] ?? 0,
+        _blankToNull(map["season"]),
+        _blankToNull(map["episode"]),
       );
+
+  static String? _blankToNull(String? value) => value == null || value.trim().isEmpty ? null : value.trim();
 
   /// Between 0 and 1, or null when the program has no known progress
   double? get progress => durationMillis > 0 && playbackPositionMillis > 0
       ? (playbackPositionMillis / durationMillis).clamp(0.0, 1.0)
       : null;
+
+  /// "S1 E9", "E9" or null when the program is not an episode
+  String? get episodeLabel {
+    if (episode == null) {
+      return null;
+    }
+    return season != null ? "S$season E$episode" : "E$episode";
+  }
+
+  /// "1h 5m left", "16 min left" or null when unknown or (almost) finished
+  String? get timeLeftLabel {
+    final remaining = Duration(milliseconds: durationMillis - playbackPositionMillis);
+    if (durationMillis <= 0 || playbackPositionMillis <= 0 || remaining.inMinutes < 1) {
+      return null;
+    }
+    return remaining.inHours > 0
+        ? "${remaining.inHours}h ${remaining.inMinutes % 60}m left"
+        : "${remaining.inMinutes} min left";
+  }
+
+  /// Second line of the card, e.g. "S1 E9 · 16 min left"
+  String? get subtitle {
+    final parts = [episodeLabel, timeLeftLabel].whereType<String>();
+    return parts.isEmpty ? null : parts.join(" · ");
+  }
 }
 
 class WatchNextService extends ChangeNotifier with WidgetsBindingObserver {

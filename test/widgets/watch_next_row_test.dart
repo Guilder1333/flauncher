@@ -93,8 +93,10 @@ void main() {
             "title": "Some show",
             "imageUri": null,
             "intentUri": "intent://play",
-            "playbackPositionMillis": 30,
-            "durationMillis": 100,
+            "playbackPositionMillis": 1830000,
+            "durationMillis": 6100000,
+            "season": "1",
+            "episode": "9",
           }
         ]);
     when(channel.launchWatchNextProgram("intent://play")).thenAnswer((_) async => true);
@@ -102,6 +104,7 @@ void main() {
     await _pump(tester, channel);
     expect(find.text("Continue"), findsOneWidget);
     expect(find.text("Some show"), findsOneWidget);
+    expect(find.text("S1 E9 · 1h 11m left"), findsOneWidget);
     expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.3);
 
     await tester.tap(find.text("Some show"));

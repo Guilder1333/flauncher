@@ -117,6 +117,7 @@ class _ProgramCardState extends State<_ProgramCard> {
   @override
   Widget build(BuildContext context) {
     final progress = widget.program.progress;
+    final subtitle = widget.program.subtitle;
     return AnimatedScale(
       scale: _focused ? 1.1 : 1.0,
       duration: Duration(milliseconds: 150),
@@ -141,8 +142,8 @@ class _ProgramCardState extends State<_ProgramCard> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Colors.black87],
-                      stops: [0.5, 1],
+                      colors: [Colors.black12, Colors.black],
+                      stops: [0.25, 1],
                     ),
                   ),
                 ),
@@ -150,11 +151,24 @@ class _ProgramCardState extends State<_ProgramCard> {
                   alignment: Alignment.bottomLeft,
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(8, 0, 8, progress != null ? 10 : 6),
-                    child: Text(
-                      widget.program.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.program.title,
+                          maxLines: subtitle != null ? 1 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.white70, fontSize: 11),
+                          ),
+                      ],
                     ),
                   ),
                 ),

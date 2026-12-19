@@ -245,36 +245,33 @@ class MainActivity : FlutterActivity() {
         if (!hasWatchNextPermission()) {
             return emptyList()
         }
-        val projection = arrayOf(
-            TvContract.WatchNextPrograms._ID,
-            TvContract.WatchNextPrograms.COLUMN_PACKAGE_NAME,
-            TvContract.WatchNextPrograms.COLUMN_TITLE,
-            TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI,
-            TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI,
-            TvContract.WatchNextPrograms.COLUMN_INTENT_URI,
-            TvContract.WatchNextPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS,
-            TvContract.WatchNextPrograms.COLUMN_DURATION_MILLIS,
-        )
         return try {
+            // No projection on purpose: the season/episode columns do not exist on every Android version
             contentResolver.query(
                 TvContract.WatchNextPrograms.CONTENT_URI,
-                projection,
+                null,
                 null,
                 null,
                 "${TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS} DESC"
             )?.use { cursor ->
+                fun string(column: String) = cursor.getColumnIndex(column).takeIf { it >= 0 }?.let(cursor::getString)
+                fun long(column: String) = cursor.getColumnIndex(column).takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L
+
                 val programs = ArrayList<Map<String, Serializable?>>()
                 while (cursor.moveToNext() && programs.size < WATCH_NEXT_MAX_PROGRAMS) {
-                    val intentUri = cursor.getString(5) ?: continue
+                    val intentUri = string(TvContract.WatchNextPrograms.COLUMN_INTENT_URI) ?: continue
                     programs.add(mapOf(
-                        "id" to cursor.getLong(0),
-                        "packageName" to cursor.getString(1),
-                        "title" to cursor.getString(2),
+                        "id" to long(TvContract.WatchNextPrograms._ID),
+                        "packageName" to string(TvContract.WatchNextPrograms.COLUMN_PACKAGE_NAME),
+                        "title" to string(TvContract.WatchNextPrograms.COLUMN_TITLE),
                         // prefer the landscape thumbnail, fall back to poster art
-                        "imageUri" to (cursor.getString(4) ?: cursor.getString(3)),
+                        "imageUri" to (string(TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI)
+                            ?: string(TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI)),
                         "intentUri" to intentUri,
-                        "playbackPositionMillis" to cursor.getLong(6),
-                        "durationMillis" to cursor.getLong(7),
+                        "playbackPositionMillis" to long(TvContract.WatchNextPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS),
+                        "durationMillis" to long(TvContract.WatchNextPrograms.COLUMN_DURATION_MILLIS),
+                        "season" to string("season_display_number"),
+                        "episode" to string("episode_display_number"),
                     ))
                 }
                 programs
