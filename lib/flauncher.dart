@@ -123,6 +123,8 @@ class FLauncher extends StatelessWidget {
           fit: BoxFit.cover,
           height: window.physicalSize.height,
           width: window.physicalSize.width,
+          // wallpapers can be much larger than the screen (Wallhaven), no need to decode every pixel
+          cacheWidth: window.physicalSize.width.toInt(),
         )
       : Container(key: Key("background"), decoration: BoxDecoration(gradient: gradient));
 

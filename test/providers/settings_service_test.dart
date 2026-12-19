@@ -114,6 +114,50 @@ void main() {
     });
   });
 
+  group("setWallhavenLink", () {
+    test("with value saves the link", () async {
+      final sharedPreferences = await SharedPreferences.getInstance();
+      final settingsService = SettingsService(
+          sharedPreferences, MockFirebaseCrashlytics(), MockFirebaseAnalytics(), MockFirebaseRemoteConfig());
+
+      await settingsService.setWallhavenLink("https://wallhaven.cc/w/94x38z");
+
+      expect(sharedPreferences.getString("wallhaven_link"), "https://wallhaven.cc/w/94x38z");
+      expect(settingsService.wallhavenLink, "https://wallhaven.cc/w/94x38z");
+    });
+
+    test("without value erases the link", () async {
+      final sharedPreferences = await SharedPreferences.getInstance();
+      await sharedPreferences.setString("wallhaven_link", "https://wallhaven.cc/w/94x38z");
+      final settingsService = SettingsService(
+          sharedPreferences, MockFirebaseCrashlytics(), MockFirebaseAnalytics(), MockFirebaseRemoteConfig());
+
+      await settingsService.setWallhavenLink(null);
+
+      expect(sharedPreferences.getString("wallhaven_link"), isNull);
+    });
+  });
+
+  group("wallhavenEnabled", () {
+    test("is true when the API key is set", () async {
+      final firebaseRemoteConfig = MockFirebaseRemoteConfig();
+      when(firebaseRemoteConfig.getString("wallhaven_key")).thenReturn("key");
+      final settingsService = SettingsService(await SharedPreferences.getInstance(), MockFirebaseCrashlytics(),
+          MockFirebaseAnalytics(), firebaseRemoteConfig);
+
+      expect(settingsService.wallhavenEnabled, isTrue);
+    });
+
+    test("is false without API key", () async {
+      final firebaseRemoteConfig = MockFirebaseRemoteConfig();
+      when(firebaseRemoteConfig.getString("wallhaven_key")).thenReturn("");
+      final settingsService = SettingsService(await SharedPreferences.getInstance(), MockFirebaseCrashlytics(),
+          MockFirebaseAnalytics(), firebaseRemoteConfig);
+
+      expect(settingsService.wallhavenEnabled, isFalse);
+    });
+  });
+
   test("unsplashEnabled", () async {
     final sharedPreferences = await SharedPreferences.getInstance();
     final firebaseCrashlytics = MockFirebaseCrashlytics();

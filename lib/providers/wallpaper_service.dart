@@ -23,6 +23,7 @@ import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/unsplash_service.dart';
+import 'package:flauncher/wallhaven_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,6 +32,7 @@ class WallpaperService extends ChangeNotifier {
   final ImagePicker _imagePicker;
   final FLauncherChannel _fLauncherChannel;
   final UnsplashService _unsplashService;
+  final WallhavenService _wallhavenService;
   late SettingsService _settingsService;
 
   late final File _wallpaperFile;
@@ -45,7 +47,7 @@ class WallpaperService extends ChangeNotifier {
 
   set settingsService(SettingsService settingsService) => _settingsService = settingsService;
 
-  WallpaperService(this._imagePicker, this._fLauncherChannel, this._unsplashService) {
+  WallpaperService(this._imagePicker, this._fLauncherChannel, this._unsplashService, this._wallhavenService) {
     _init();
   }
 
@@ -68,18 +70,14 @@ class WallpaperService extends ChangeNotifier {
       await _wallpaperFile.writeAsBytes(bytes);
       _wallpaper = bytes;
       await _settingsService.setUnsplashAuthor(null);
+      await _settingsService.setWallhavenLink(null);
       notifyListeners();
     }
   }
 
   Future<void> randomFromUnsplash(String query) async {
     final photo = await _unsplashService.randomPhoto(query);
-    final bytes = await _unsplashService.downloadPhoto(photo);
-    await _wallpaperFile.writeAsBytes(bytes);
-    _wallpaper = bytes;
-    await _settingsService
-        .setUnsplashAuthor(jsonEncode({"username": photo.username, "link": photo.userLink.toString()}));
-    notifyListeners();
+    await setFromUnsplash(photo);
   }
 
   Future<List<Photo>> searchFromUnsplash(String query) => _unsplashService.searchPhotos(query);
@@ -88,8 +86,25 @@ class WallpaperService extends ChangeNotifier {
     final bytes = await _unsplashService.downloadPhoto(photo);
     await _wallpaperFile.writeAsBytes(bytes);
     _wallpaper = bytes;
+    await _settingsService.setWallhavenLink(null);
     await _settingsService
         .setUnsplashAuthor(jsonEncode({"username": photo.username, "link": photo.userLink.toString()}));
+    notifyListeners();
+  }
+
+  Future<void> randomFromWallhaven(List<String> tags) async {
+    final wallpaper = await _wallhavenService.randomWallpaper(tags);
+    await setFromWallhaven(wallpaper);
+  }
+
+  Future<List<Wallpaper>> searchFromWallhaven(List<String> tags) => _wallhavenService.searchWallpapers(tags);
+
+  Future<void> setFromWallhaven(Wallpaper wallpaper) async {
+    final bytes = await _wallhavenService.downloadWallpaper(wallpaper);
+    await _wallpaperFile.writeAsBytes(bytes);
+    _wallpaper = bytes;
+    await _settingsService.setUnsplashAuthor(null);
+    await _settingsService.setWallhavenLink(wallpaper.url.toString());
     notifyListeners();
   }
 
@@ -99,6 +114,7 @@ class WallpaperService extends ChangeNotifier {
     }
     _wallpaper = null;
     _settingsService.setUnsplashAuthor(null);
+    _settingsService.setWallhavenLink(null);
     _settingsService.setGradientUuid(fLauncherGradient.uuid);
     notifyListeners();
   }

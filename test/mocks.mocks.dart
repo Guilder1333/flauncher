@@ -3,24 +3,25 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i10;
-import 'dart:typed_data' as _i11;
-import 'dart:ui' as _i14;
+import 'dart:async' as _i11;
+import 'dart:typed_data' as _i12;
+import 'dart:ui' as _i15;
 
-import 'package:drift/drift.dart' as _i6;
-import 'package:drift/src/runtime/executor/stream_queries.dart' as _i8;
-import 'package:firebase_analytics/firebase_analytics.dart' as _i18;
+import 'package:drift/drift.dart' as _i7;
+import 'package:drift/src/runtime/executor/stream_queries.dart' as _i9;
+import 'package:firebase_analytics/firebase_analytics.dart' as _i19;
 import 'package:firebase_core/firebase_core.dart' as _i3;
-import 'package:firebase_crashlytics/firebase_crashlytics.dart' as _i16;
+import 'package:firebase_crashlytics/firebase_crashlytics.dart' as _i17;
 import 'package:firebase_remote_config/firebase_remote_config.dart' as _i4;
-import 'package:flauncher/database.dart' as _i7;
-import 'package:flauncher/flauncher_channel.dart' as _i9;
+import 'package:flauncher/database.dart' as _i8;
+import 'package:flauncher/flauncher_channel.dart' as _i10;
 import 'package:flauncher/gradients.dart' as _i2;
-import 'package:flauncher/providers/apps_service.dart' as _i15;
-import 'package:flauncher/providers/settings_service.dart' as _i13;
-import 'package:flauncher/providers/wallpaper_service.dart' as _i12;
+import 'package:flauncher/providers/apps_service.dart' as _i16;
+import 'package:flauncher/providers/settings_service.dart' as _i14;
+import 'package:flauncher/providers/wallpaper_service.dart' as _i13;
 import 'package:flauncher/unsplash_service.dart' as _i5;
-import 'package:flutter/foundation.dart' as _i17;
+import 'package:flauncher/wallhaven_service.dart' as _i6;
+import 'package:flutter/foundation.dart' as _i18;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -34,8 +35,7 @@ import 'package:mockito/mockito.dart' as _i1;
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
 
-class _FakeFLauncherGradient_0 extends _i1.SmartFake
-    implements _i2.FLauncherGradient {
+class _FakeFLauncherGradient_0 extends _i1.SmartFake implements _i2.FLauncherGradient {
   _FakeFLauncherGradient_0(
     Object parent,
     Invocation parentInvocation,
@@ -65,8 +65,7 @@ class _FakeDateTime_2 extends _i1.SmartFake implements DateTime {
         );
 }
 
-class _FakeRemoteConfigSettings_3 extends _i1.SmartFake
-    implements _i4.RemoteConfigSettings {
+class _FakeRemoteConfigSettings_3 extends _i1.SmartFake implements _i4.RemoteConfigSettings {
   _FakeRemoteConfigSettings_3(
     Object parent,
     Invocation parentInvocation,
@@ -76,8 +75,7 @@ class _FakeRemoteConfigSettings_3 extends _i1.SmartFake
         );
 }
 
-class _FakeRemoteConfigValue_4 extends _i1.SmartFake
-    implements _i4.RemoteConfigValue {
+class _FakeRemoteConfigValue_4 extends _i1.SmartFake implements _i4.RemoteConfigValue {
   _FakeRemoteConfigValue_4(
     Object parent,
     Invocation parentInvocation,
@@ -97,9 +95,8 @@ class _FakePhoto_5 extends _i1.SmartFake implements _i5.Photo {
         );
 }
 
-class _FakeMigrationStrategy_6 extends _i1.SmartFake
-    implements _i6.MigrationStrategy {
-  _FakeMigrationStrategy_6(
+class _FakeWallpaper_6 extends _i1.SmartFake implements _i6.Wallpaper {
+  _FakeWallpaper_6(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -108,8 +105,8 @@ class _FakeMigrationStrategy_6 extends _i1.SmartFake
         );
 }
 
-class _Fake$AppsTable_7 extends _i1.SmartFake implements _i7.$AppsTable {
-  _Fake$AppsTable_7(
+class _FakeMigrationStrategy_7 extends _i1.SmartFake implements _i7.MigrationStrategy {
+  _FakeMigrationStrategy_7(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -118,9 +115,8 @@ class _Fake$AppsTable_7 extends _i1.SmartFake implements _i7.$AppsTable {
         );
 }
 
-class _Fake$CategoriesTable_8 extends _i1.SmartFake
-    implements _i7.$CategoriesTable {
-  _Fake$CategoriesTable_8(
+class _Fake$AppsTable_8 extends _i1.SmartFake implements _i8.$AppsTable {
+  _Fake$AppsTable_8(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -129,9 +125,8 @@ class _Fake$CategoriesTable_8 extends _i1.SmartFake
         );
 }
 
-class _Fake$AppsCategoriesTable_9 extends _i1.SmartFake
-    implements _i7.$AppsCategoriesTable {
-  _Fake$AppsCategoriesTable_9(
+class _Fake$CategoriesTable_9 extends _i1.SmartFake implements _i8.$CategoriesTable {
+  _Fake$CategoriesTable_9(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -140,9 +135,8 @@ class _Fake$AppsCategoriesTable_9 extends _i1.SmartFake
         );
 }
 
-class _FakeGeneratedDatabase_10 extends _i1.SmartFake
-    implements _i6.GeneratedDatabase {
-  _FakeGeneratedDatabase_10(
+class _Fake$AppsCategoriesTable_10 extends _i1.SmartFake implements _i8.$AppsCategoriesTable {
+  _Fake$AppsCategoriesTable_10(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -151,9 +145,8 @@ class _FakeGeneratedDatabase_10 extends _i1.SmartFake
         );
 }
 
-class _FakeDriftDatabaseOptions_11 extends _i1.SmartFake
-    implements _i6.DriftDatabaseOptions {
-  _FakeDriftDatabaseOptions_11(
+class _FakeGeneratedDatabase_11 extends _i1.SmartFake implements _i7.GeneratedDatabase {
+  _FakeGeneratedDatabase_11(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -162,9 +155,8 @@ class _FakeDriftDatabaseOptions_11 extends _i1.SmartFake
         );
 }
 
-class _FakeStreamQueryUpdateRules_12 extends _i1.SmartFake
-    implements _i6.StreamQueryUpdateRules {
-  _FakeStreamQueryUpdateRules_12(
+class _FakeDriftDatabaseOptions_12 extends _i1.SmartFake implements _i7.DriftDatabaseOptions {
+  _FakeDriftDatabaseOptions_12(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -173,9 +165,8 @@ class _FakeStreamQueryUpdateRules_12 extends _i1.SmartFake
         );
 }
 
-class _FakeDatabaseConnection_13 extends _i1.SmartFake
-    implements _i6.DatabaseConnection {
-  _FakeDatabaseConnection_13(
+class _FakeStreamQueryUpdateRules_13 extends _i1.SmartFake implements _i7.StreamQueryUpdateRules {
+  _FakeStreamQueryUpdateRules_13(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -184,8 +175,8 @@ class _FakeDatabaseConnection_13 extends _i1.SmartFake
         );
 }
 
-class _FakeSqlTypes_14 extends _i1.SmartFake implements _i6.SqlTypes {
-  _FakeSqlTypes_14(
+class _FakeDatabaseConnection_14 extends _i1.SmartFake implements _i7.DatabaseConnection {
+  _FakeDatabaseConnection_14(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -194,8 +185,8 @@ class _FakeSqlTypes_14 extends _i1.SmartFake implements _i6.SqlTypes {
         );
 }
 
-class _FakeQueryExecutor_15 extends _i1.SmartFake implements _i6.QueryExecutor {
-  _FakeQueryExecutor_15(
+class _FakeSqlTypes_15 extends _i1.SmartFake implements _i7.SqlTypes {
+  _FakeSqlTypes_15(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -204,9 +195,8 @@ class _FakeQueryExecutor_15 extends _i1.SmartFake implements _i6.QueryExecutor {
         );
 }
 
-class _FakeStreamQueryStore_16 extends _i1.SmartFake
-    implements _i8.StreamQueryStore {
-  _FakeStreamQueryStore_16(
+class _FakeQueryExecutor_16 extends _i1.SmartFake implements _i7.QueryExecutor {
+  _FakeQueryExecutor_16(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -215,9 +205,8 @@ class _FakeStreamQueryStore_16 extends _i1.SmartFake
         );
 }
 
-class _FakeDatabaseConnectionUser_17 extends _i1.SmartFake
-    implements _i6.DatabaseConnectionUser {
-  _FakeDatabaseConnectionUser_17(
+class _FakeStreamQueryStore_17 extends _i1.SmartFake implements _i9.StreamQueryStore {
+  _FakeStreamQueryStore_17(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -226,8 +215,8 @@ class _FakeDatabaseConnectionUser_17 extends _i1.SmartFake
         );
 }
 
-class _FakeMigrator_18 extends _i1.SmartFake implements _i6.Migrator {
-  _FakeMigrator_18(
+class _FakeDatabaseConnectionUser_18 extends _i1.SmartFake implements _i7.DatabaseConnectionUser {
+  _FakeDatabaseConnectionUser_18(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -236,9 +225,8 @@ class _FakeMigrator_18 extends _i1.SmartFake implements _i6.Migrator {
         );
 }
 
-class _FakeInsertStatement_19<T extends _i6.Table, D> extends _i1.SmartFake
-    implements _i6.InsertStatement<T, D> {
-  _FakeInsertStatement_19(
+class _FakeMigrator_19 extends _i1.SmartFake implements _i7.Migrator {
+  _FakeMigrator_19(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -247,9 +235,8 @@ class _FakeInsertStatement_19<T extends _i6.Table, D> extends _i1.SmartFake
         );
 }
 
-class _FakeUpdateStatement_20<T extends _i6.Table, D> extends _i1.SmartFake
-    implements _i6.UpdateStatement<T, D> {
-  _FakeUpdateStatement_20(
+class _FakeInsertStatement_20<T extends _i7.Table, D> extends _i1.SmartFake implements _i7.InsertStatement<T, D> {
+  _FakeInsertStatement_20(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -258,9 +245,8 @@ class _FakeUpdateStatement_20<T extends _i6.Table, D> extends _i1.SmartFake
         );
 }
 
-class _FakeSimpleSelectStatement_21<T extends _i6.HasResultSet, D>
-    extends _i1.SmartFake implements _i6.SimpleSelectStatement<T, D> {
-  _FakeSimpleSelectStatement_21(
+class _FakeUpdateStatement_21<T extends _i7.Table, D> extends _i1.SmartFake implements _i7.UpdateStatement<T, D> {
+  _FakeUpdateStatement_21(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -269,9 +255,9 @@ class _FakeSimpleSelectStatement_21<T extends _i6.HasResultSet, D>
         );
 }
 
-class _FakeJoinedSelectStatement_22<FirstT extends _i6.HasResultSet, FirstD>
-    extends _i1.SmartFake implements _i6.JoinedSelectStatement<FirstT, FirstD> {
-  _FakeJoinedSelectStatement_22(
+class _FakeSimpleSelectStatement_22<T extends _i7.HasResultSet, D> extends _i1.SmartFake
+    implements _i7.SimpleSelectStatement<T, D> {
+  _FakeSimpleSelectStatement_22(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -280,9 +266,9 @@ class _FakeJoinedSelectStatement_22<FirstT extends _i6.HasResultSet, FirstD>
         );
 }
 
-class _FakeDeleteStatement_23<T extends _i6.Table, D> extends _i1.SmartFake
-    implements _i6.DeleteStatement<T, D> {
-  _FakeDeleteStatement_23(
+class _FakeJoinedSelectStatement_23<FirstT extends _i7.HasResultSet, FirstD> extends _i1.SmartFake
+    implements _i7.JoinedSelectStatement<FirstT, FirstD> {
+  _FakeJoinedSelectStatement_23(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -291,8 +277,8 @@ class _FakeDeleteStatement_23<T extends _i6.Table, D> extends _i1.SmartFake
         );
 }
 
-class _FakeSelectable_24<T> extends _i1.SmartFake implements _i6.Selectable<T> {
-  _FakeSelectable_24(
+class _FakeDeleteStatement_24<T extends _i7.Table, D> extends _i1.SmartFake implements _i7.DeleteStatement<T, D> {
+  _FakeDeleteStatement_24(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -301,9 +287,18 @@ class _FakeSelectable_24<T> extends _i1.SmartFake implements _i6.Selectable<T> {
         );
 }
 
-class _FakeGenerationContext_25 extends _i1.SmartFake
-    implements _i6.GenerationContext {
-  _FakeGenerationContext_25(
+class _FakeSelectable_25<T> extends _i1.SmartFake implements _i7.Selectable<T> {
+  _FakeSelectable_25(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeGenerationContext_26 extends _i1.SmartFake implements _i7.GenerationContext {
+  _FakeGenerationContext_26(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -315,133 +310,130 @@ class _FakeGenerationContext_25 extends _i1.SmartFake
 /// A class which mocks [FLauncherChannel].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFLauncherChannel extends _i1.Mock implements _i9.FLauncherChannel {
+class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
   MockFLauncherChannel() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i10.Future<List<dynamic>> getApplications() => (super.noSuchMethod(
+  _i11.Future<List<dynamic>> getApplications() => (super.noSuchMethod(
         Invocation.method(
           #getApplications,
           [],
         ),
-        returnValue: _i10.Future<List<dynamic>>.value(<dynamic>[]),
-      ) as _i10.Future<List<dynamic>>);
+        returnValue: _i11.Future<List<dynamic>>.value(<dynamic>[]),
+      ) as _i11.Future<List<dynamic>>);
   @override
-  _i10.Future<bool> applicationExists(String? packageName) =>
-      (super.noSuchMethod(
+  _i11.Future<bool> applicationExists(String? packageName) => (super.noSuchMethod(
         Invocation.method(
           #applicationExists,
           [packageName],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> launchApp(String? packageName) => (super.noSuchMethod(
+  _i11.Future<void> launchApp(String? packageName) => (super.noSuchMethod(
         Invocation.method(
           #launchApp,
           [packageName],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> openSettings() => (super.noSuchMethod(
+  _i11.Future<void> openSettings() => (super.noSuchMethod(
         Invocation.method(
           #openSettings,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> openAppInfo(String? packageName) => (super.noSuchMethod(
+  _i11.Future<void> openAppInfo(String? packageName) => (super.noSuchMethod(
         Invocation.method(
           #openAppInfo,
           [packageName],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> uninstallApp(String? packageName) => (super.noSuchMethod(
+  _i11.Future<void> uninstallApp(String? packageName) => (super.noSuchMethod(
         Invocation.method(
           #uninstallApp,
           [packageName],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<bool> isDefaultLauncher() => (super.noSuchMethod(
+  _i11.Future<bool> isDefaultLauncher() => (super.noSuchMethod(
         Invocation.method(
           #isDefaultLauncher,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<bool> checkForGetContentAvailability() => (super.noSuchMethod(
+  _i11.Future<bool> checkForGetContentAvailability() => (super.noSuchMethod(
         Invocation.method(
           #checkForGetContentAvailability,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> startAmbientMode() => (super.noSuchMethod(
+  _i11.Future<void> startAmbientMode() => (super.noSuchMethod(
         Invocation.method(
           #startAmbientMode,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<bool> hasWatchNextPermission() => (super.noSuchMethod(
+  _i11.Future<bool> hasWatchNextPermission() => (super.noSuchMethod(
         Invocation.method(
           #hasWatchNextPermission,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<bool> requestWatchNextPermission() => (super.noSuchMethod(
+  _i11.Future<bool> requestWatchNextPermission() => (super.noSuchMethod(
         Invocation.method(
           #requestWatchNextPermission,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<List<dynamic>> getWatchNextPrograms() => (super.noSuchMethod(
+  _i11.Future<List<dynamic>> getWatchNextPrograms() => (super.noSuchMethod(
         Invocation.method(
           #getWatchNextPrograms,
           [],
         ),
-        returnValue: _i10.Future<List<dynamic>>.value(<dynamic>[]),
-      ) as _i10.Future<List<dynamic>>);
+        returnValue: _i11.Future<List<dynamic>>.value(<dynamic>[]),
+      ) as _i11.Future<List<dynamic>>);
   @override
-  _i10.Future<bool> launchWatchNextProgram(String? intentUri) =>
-      (super.noSuchMethod(
+  _i11.Future<bool> launchWatchNextProgram(String? intentUri) => (super.noSuchMethod(
         Invocation.method(
           #launchWatchNextProgram,
           [intentUri],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<_i11.Uint8List?> loadImage(String? uri) => (super.noSuchMethod(
+  _i11.Future<_i12.Uint8List?> loadImage(String? uri) => (super.noSuchMethod(
         Invocation.method(
           #loadImage,
           [uri],
         ),
-        returnValue: _i10.Future<_i11.Uint8List?>.value(),
-      ) as _i10.Future<_i11.Uint8List?>);
+        returnValue: _i11.Future<_i12.Uint8List?>.value(),
+      ) as _i11.Future<_i12.Uint8List?>);
   @override
-  void addAppsChangedListener(void Function(Map<dynamic, dynamic>)? listener) =>
-      super.noSuchMethod(
+  void addAppsChangedListener(void Function(Map<dynamic, dynamic>)? listener) => super.noSuchMethod(
         Invocation.method(
           #addAppsChangedListener,
           [listener],
@@ -453,7 +445,7 @@ class MockFLauncherChannel extends _i1.Mock implements _i9.FLauncherChannel {
 /// A class which mocks [WallpaperService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockWallpaperService extends _i1.Mock implements _i12.WallpaperService {
+class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
   MockWallpaperService() {
     _i1.throwOnMissingStub(this);
   }
@@ -467,8 +459,7 @@ class MockWallpaperService extends _i1.Mock implements _i12.WallpaperService {
         ),
       ) as _i2.FLauncherGradient);
   @override
-  set settingsService(_i13.SettingsService? settingsService) =>
-      super.noSuchMethod(
+  set settingsService(_i14.SettingsService? settingsService) => super.noSuchMethod(
         Invocation.setter(
           #settingsService,
           settingsService,
@@ -481,53 +472,77 @@ class MockWallpaperService extends _i1.Mock implements _i12.WallpaperService {
         returnValue: false,
       ) as bool);
   @override
-  _i10.Future<void> pickWallpaper() => (super.noSuchMethod(
+  _i11.Future<void> pickWallpaper() => (super.noSuchMethod(
         Invocation.method(
           #pickWallpaper,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> randomFromUnsplash(String? query) => (super.noSuchMethod(
+  _i11.Future<void> randomFromUnsplash(String? query) => (super.noSuchMethod(
         Invocation.method(
           #randomFromUnsplash,
           [query],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<List<_i5.Photo>> searchFromUnsplash(String? query) =>
-      (super.noSuchMethod(
+  _i11.Future<List<_i5.Photo>> searchFromUnsplash(String? query) => (super.noSuchMethod(
         Invocation.method(
           #searchFromUnsplash,
           [query],
         ),
-        returnValue: _i10.Future<List<_i5.Photo>>.value(<_i5.Photo>[]),
-      ) as _i10.Future<List<_i5.Photo>>);
+        returnValue: _i11.Future<List<_i5.Photo>>.value(<_i5.Photo>[]),
+      ) as _i11.Future<List<_i5.Photo>>);
   @override
-  _i10.Future<void> setFromUnsplash(_i5.Photo? photo) => (super.noSuchMethod(
+  _i11.Future<void> setFromUnsplash(_i5.Photo? photo) => (super.noSuchMethod(
         Invocation.method(
           #setFromUnsplash,
           [photo],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setGradient(_i2.FLauncherGradient? fLauncherGradient) =>
-      (super.noSuchMethod(
+  _i11.Future<void> randomFromWallhaven(List<String>? tags) => (super.noSuchMethod(
+        Invocation.method(
+          #randomFromWallhaven,
+          [tags],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<List<_i6.Wallpaper>> searchFromWallhaven(List<String>? tags) => (super.noSuchMethod(
+        Invocation.method(
+          #searchFromWallhaven,
+          [tags],
+        ),
+        returnValue: _i11.Future<List<_i6.Wallpaper>>.value(<_i6.Wallpaper>[]),
+      ) as _i11.Future<List<_i6.Wallpaper>>);
+  @override
+  _i11.Future<void> setFromWallhaven(_i6.Wallpaper? wallpaper) => (super.noSuchMethod(
+        Invocation.method(
+          #setFromWallhaven,
+          [wallpaper],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<void> setGradient(_i2.FLauncherGradient? fLauncherGradient) => (super.noSuchMethod(
         Invocation.method(
           #setGradient,
           [fLauncherGradient],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  void addListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -535,7 +550,7 @@ class MockWallpaperService extends _i1.Mock implements _i12.WallpaperService {
         returnValueForMissingStub: null,
       );
   @override
-  void removeListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -563,7 +578,7 @@ class MockWallpaperService extends _i1.Mock implements _i12.WallpaperService {
 /// A class which mocks [AppsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAppsService extends _i1.Mock implements _i15.AppsService {
+class MockAppsService extends _i1.Mock implements _i16.AppsService {
   MockAppsService() {
     _i1.throwOnMissingStub(this);
   }
@@ -574,77 +589,77 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
         returnValue: false,
       ) as bool);
   @override
-  List<_i7.App> get applications => (super.noSuchMethod(
+  List<_i8.App> get applications => (super.noSuchMethod(
         Invocation.getter(#applications),
-        returnValue: <_i7.App>[],
-      ) as List<_i7.App>);
+        returnValue: <_i8.App>[],
+      ) as List<_i8.App>);
   @override
-  List<_i7.CategoryWithApps> get categoriesWithApps => (super.noSuchMethod(
+  List<_i8.CategoryWithApps> get categoriesWithApps => (super.noSuchMethod(
         Invocation.getter(#categoriesWithApps),
-        returnValue: <_i7.CategoryWithApps>[],
-      ) as List<_i7.CategoryWithApps>);
+        returnValue: <_i8.CategoryWithApps>[],
+      ) as List<_i8.CategoryWithApps>);
   @override
   bool get hasListeners => (super.noSuchMethod(
         Invocation.getter(#hasListeners),
         returnValue: false,
       ) as bool);
   @override
-  _i10.Future<void> launchApp(_i7.App? app) => (super.noSuchMethod(
+  _i11.Future<void> launchApp(_i8.App? app) => (super.noSuchMethod(
         Invocation.method(
           #launchApp,
           [app],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> openAppInfo(_i7.App? app) => (super.noSuchMethod(
+  _i11.Future<void> openAppInfo(_i8.App? app) => (super.noSuchMethod(
         Invocation.method(
           #openAppInfo,
           [app],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> uninstallApp(_i7.App? app) => (super.noSuchMethod(
+  _i11.Future<void> uninstallApp(_i8.App? app) => (super.noSuchMethod(
         Invocation.method(
           #uninstallApp,
           [app],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> openSettings() => (super.noSuchMethod(
+  _i11.Future<void> openSettings() => (super.noSuchMethod(
         Invocation.method(
           #openSettings,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<bool> isDefaultLauncher() => (super.noSuchMethod(
+  _i11.Future<bool> isDefaultLauncher() => (super.noSuchMethod(
         Invocation.method(
           #isDefaultLauncher,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> startAmbientMode() => (super.noSuchMethod(
+  _i11.Future<void> startAmbientMode() => (super.noSuchMethod(
         Invocation.method(
           #startAmbientMode,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> addToCategory(
-    _i7.App? app,
-    _i7.Category? category, {
+  _i11.Future<void> addToCategory(
+    _i8.App? app,
+    _i8.Category? category, {
     bool? shouldNotifyListeners = true,
   }) =>
       (super.noSuchMethod(
@@ -656,13 +671,13 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
           ],
           {#shouldNotifyListeners: shouldNotifyListeners},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> removeFromCategory(
-    _i7.App? app,
-    _i7.Category? category,
+  _i11.Future<void> removeFromCategory(
+    _i8.App? app,
+    _i8.Category? category,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -672,22 +687,21 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             category,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> saveOrderInCategory(_i7.Category? category) =>
-      (super.noSuchMethod(
+  _i11.Future<void> saveOrderInCategory(_i8.Category? category) => (super.noSuchMethod(
         Invocation.method(
           #saveOrderInCategory,
           [category],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
   void reorderApplication(
-    _i7.Category? category,
+    _i8.Category? category,
     int? oldIndex,
     int? newIndex,
   ) =>
@@ -703,9 +717,9 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
         returnValueForMissingStub: null,
       );
   @override
-  _i10.Future<void> addCategory(
+  _i11.Future<void> addCategory(
     String? categoryName, {
-    _i7.CategoryType? type = _i7.CategoryType.row,
+    _i8.CategoryType? type = _i8.CategoryType.row,
     bool? shouldNotifyListeners = true,
   }) =>
       (super.noSuchMethod(
@@ -717,12 +731,12 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             #shouldNotifyListeners: shouldNotifyListeners,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> renameCategory(
-    _i7.Category? category,
+  _i11.Future<void> renameCategory(
+    _i8.Category? category,
     String? categoryName,
   ) =>
       (super.noSuchMethod(
@@ -733,21 +747,20 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             categoryName,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> deleteCategory(_i7.Category? category) =>
-      (super.noSuchMethod(
+  _i11.Future<void> deleteCategory(_i8.Category? category) => (super.noSuchMethod(
         Invocation.method(
           #deleteCategory,
           [category],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> moveCategory(
+  _i11.Future<void> moveCategory(
     int? oldIndex,
     int? newIndex,
   ) =>
@@ -759,33 +772,31 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             newIndex,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> hideApplication(_i7.App? application) =>
-      (super.noSuchMethod(
+  _i11.Future<void> hideApplication(_i8.App? application) => (super.noSuchMethod(
         Invocation.method(
           #hideApplication,
           [application],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> unHideApplication(_i7.App? application) =>
-      (super.noSuchMethod(
+  _i11.Future<void> unHideApplication(_i8.App? application) => (super.noSuchMethod(
         Invocation.method(
           #unHideApplication,
           [application],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCategoryType(
-    _i7.Category? category,
-    _i7.CategoryType? type, {
+  _i11.Future<void> setCategoryType(
+    _i8.Category? category,
+    _i8.CategoryType? type, {
     bool? shouldNotifyListeners = true,
   }) =>
       (super.noSuchMethod(
@@ -797,13 +808,13 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
           ],
           {#shouldNotifyListeners: shouldNotifyListeners},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCategorySort(
-    _i7.Category? category,
-    _i7.CategorySort? sort,
+  _i11.Future<void> setCategorySort(
+    _i8.Category? category,
+    _i8.CategorySort? sort,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -813,12 +824,12 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             sort,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCategoryColumnsCount(
-    _i7.Category? category,
+  _i11.Future<void> setCategoryColumnsCount(
+    _i8.Category? category,
     int? columnsCount,
   ) =>
       (super.noSuchMethod(
@@ -829,12 +840,12 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             columnsCount,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCategoryRowHeight(
-    _i7.Category? category,
+  _i11.Future<void> setCategoryRowHeight(
+    _i8.Category? category,
     int? rowHeight,
   ) =>
       (super.noSuchMethod(
@@ -845,11 +856,11 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
             rowHeight,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  void addListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -857,7 +868,7 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
         returnValueForMissingStub: null,
       );
   @override
-  void removeListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -885,7 +896,7 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
 /// A class which mocks [SettingsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockSettingsService extends _i1.Mock implements _i13.SettingsService {
+class MockSettingsService extends _i1.Mock implements _i14.SettingsService {
   MockSettingsService() {
     _i1.throwOnMissingStub(this);
   }
@@ -921,6 +932,11 @@ class MockSettingsService extends _i1.Mock implements _i13.SettingsService {
         returnValue: false,
       ) as bool);
   @override
+  bool get wallhavenEnabled => (super.noSuchMethod(
+        Invocation.getter(#wallhavenEnabled),
+        returnValue: false,
+      ) as bool);
+  @override
   bool get hasListeners => (super.noSuchMethod(
         Invocation.getter(#hasListeners),
         returnValue: false,
@@ -934,71 +950,79 @@ class MockSettingsService extends _i1.Mock implements _i13.SettingsService {
         returnValueForMissingStub: null,
       );
   @override
-  _i10.Future<void> setCrashReportsEnabled(bool? value) => (super.noSuchMethod(
+  _i11.Future<void> setCrashReportsEnabled(bool? value) => (super.noSuchMethod(
         Invocation.method(
           #setCrashReportsEnabled,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setAnalyticsEnabled(bool? value) => (super.noSuchMethod(
+  _i11.Future<void> setAnalyticsEnabled(bool? value) => (super.noSuchMethod(
         Invocation.method(
           #setAnalyticsEnabled,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setUse24HourTimeFormat(bool? value) => (super.noSuchMethod(
+  _i11.Future<void> setUse24HourTimeFormat(bool? value) => (super.noSuchMethod(
         Invocation.method(
           #setUse24HourTimeFormat,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setAppHighlightAnimationEnabled(bool? value) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setAppHighlightAnimationEnabled(bool? value) => (super.noSuchMethod(
         Invocation.method(
           #setAppHighlightAnimationEnabled,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setWatchNextEnabled(bool? value) => (super.noSuchMethod(
+  _i11.Future<void> setWatchNextEnabled(bool? value) => (super.noSuchMethod(
         Invocation.method(
           #setWatchNextEnabled,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setGradientUuid(String? value) => (super.noSuchMethod(
+  _i11.Future<void> setGradientUuid(String? value) => (super.noSuchMethod(
         Invocation.method(
           #setGradientUuid,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setUnsplashAuthor(String? value) => (super.noSuchMethod(
+  _i11.Future<void> setWallhavenLink(String? value) => (super.noSuchMethod(
+        Invocation.method(
+          #setWallhavenLink,
+          [value],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<void> setUnsplashAuthor(String? value) => (super.noSuchMethod(
         Invocation.method(
           #setUnsplashAuthor,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  void addListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -1006,7 +1030,7 @@ class MockSettingsService extends _i1.Mock implements _i13.SettingsService {
         returnValueForMissingStub: null,
       );
   @override
-  void removeListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -1026,8 +1050,7 @@ class MockSettingsService extends _i1.Mock implements _i13.SettingsService {
 /// A class which mocks [FirebaseCrashlytics].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFirebaseCrashlytics extends _i1.Mock
-    implements _i16.FirebaseCrashlytics {
+class MockFirebaseCrashlytics extends _i1.Mock implements _i17.FirebaseCrashlytics {
   MockFirebaseCrashlytics() {
     _i1.throwOnMissingStub(this);
   }
@@ -1059,13 +1082,13 @@ class MockFirebaseCrashlytics extends _i1.Mock
         returnValue: <dynamic, dynamic>{},
       ) as Map<dynamic, dynamic>);
   @override
-  _i10.Future<bool> checkForUnsentReports() => (super.noSuchMethod(
+  _i11.Future<bool> checkForUnsentReports() => (super.noSuchMethod(
         Invocation.method(
           #checkForUnsentReports,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
   void crash() => super.noSuchMethod(
         Invocation.method(
@@ -1075,24 +1098,24 @@ class MockFirebaseCrashlytics extends _i1.Mock
         returnValueForMissingStub: null,
       );
   @override
-  _i10.Future<void> deleteUnsentReports() => (super.noSuchMethod(
+  _i11.Future<void> deleteUnsentReports() => (super.noSuchMethod(
         Invocation.method(
           #deleteUnsentReports,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<bool> didCrashOnPreviousExecution() => (super.noSuchMethod(
+  _i11.Future<bool> didCrashOnPreviousExecution() => (super.noSuchMethod(
         Invocation.method(
           #didCrashOnPreviousExecution,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> recordError(
+  _i11.Future<void> recordError(
     dynamic exception,
     StackTrace? stack, {
     dynamic reason,
@@ -1114,12 +1137,12 @@ class MockFirebaseCrashlytics extends _i1.Mock
             #fatal: fatal,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> recordFlutterError(
-    _i17.FlutterErrorDetails? flutterErrorDetails, {
+  _i11.Future<void> recordFlutterError(
+    _i18.FlutterErrorDetails? flutterErrorDetails, {
     bool? fatal = false,
   }) =>
       (super.noSuchMethod(
@@ -1128,60 +1151,56 @@ class MockFirebaseCrashlytics extends _i1.Mock
           [flutterErrorDetails],
           {#fatal: fatal},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> recordFlutterFatalError(
-          _i17.FlutterErrorDetails? flutterErrorDetails) =>
-      (super.noSuchMethod(
+  _i11.Future<void> recordFlutterFatalError(_i18.FlutterErrorDetails? flutterErrorDetails) => (super.noSuchMethod(
         Invocation.method(
           #recordFlutterFatalError,
           [flutterErrorDetails],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> log(String? message) => (super.noSuchMethod(
+  _i11.Future<void> log(String? message) => (super.noSuchMethod(
         Invocation.method(
           #log,
           [message],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> sendUnsentReports() => (super.noSuchMethod(
+  _i11.Future<void> sendUnsentReports() => (super.noSuchMethod(
         Invocation.method(
           #sendUnsentReports,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCrashlyticsCollectionEnabled(bool? enabled) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setCrashlyticsCollectionEnabled(bool? enabled) => (super.noSuchMethod(
         Invocation.method(
           #setCrashlyticsCollectionEnabled,
           [enabled],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setUserIdentifier(String? identifier) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setUserIdentifier(String? identifier) => (super.noSuchMethod(
         Invocation.method(
           #setUserIdentifier,
           [identifier],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCustomKey(
+  _i11.Future<void> setCustomKey(
     String? key,
     Object? value,
   ) =>
@@ -1193,15 +1212,15 @@ class MockFirebaseCrashlytics extends _i1.Mock
             value,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
 }
 
 /// A class which mocks [FirebaseAnalytics].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
+class MockFirebaseAnalytics extends _i1.Mock implements _i19.FirebaseAnalytics {
   MockFirebaseAnalytics() {
     _i1.throwOnMissingStub(this);
   }
@@ -1223,28 +1242,28 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
         returnValueForMissingStub: null,
       );
   @override
-  _i10.Future<String?> get appInstanceId => (super.noSuchMethod(
+  _i11.Future<String?> get appInstanceId => (super.noSuchMethod(
         Invocation.getter(#appInstanceId),
-        returnValue: _i10.Future<String?>.value(),
-      ) as _i10.Future<String?>);
+        returnValue: _i11.Future<String?>.value(),
+      ) as _i11.Future<String?>);
   @override
   Map<dynamic, dynamic> get pluginConstants => (super.noSuchMethod(
         Invocation.getter(#pluginConstants),
         returnValue: <dynamic, dynamic>{},
       ) as Map<dynamic, dynamic>);
   @override
-  _i10.Future<bool> isSupported() => (super.noSuchMethod(
+  _i11.Future<bool> isSupported() => (super.noSuchMethod(
         Invocation.method(
           #isSupported,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> logEvent({
+  _i11.Future<void> logEvent({
     required String? name,
     Map<String, Object?>? parameters,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1256,11 +1275,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setConsent({
+  _i11.Future<void> setConsent({
     bool? adStorageConsentGranted,
     bool? analyticsStorageConsentGranted,
   }) =>
@@ -1273,34 +1292,31 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #analyticsStorageConsentGranted: analyticsStorageConsentGranted,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setDefaultEventParameters(
-          Map<String, Object?>? defaultParameters) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setDefaultEventParameters(Map<String, Object?>? defaultParameters) => (super.noSuchMethod(
         Invocation.method(
           #setDefaultEventParameters,
           [defaultParameters],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setAnalyticsCollectionEnabled(bool? enabled) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setAnalyticsCollectionEnabled(bool? enabled) => (super.noSuchMethod(
         Invocation.method(
           #setAnalyticsCollectionEnabled,
           [enabled],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setUserId({
+  _i11.Future<void> setUserId({
     String? id,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1311,14 +1327,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setCurrentScreen({
+  _i11.Future<void> setCurrentScreen({
     required String? screenName,
     String? screenClassOverride = r'Flutter',
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1330,14 +1346,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setUserProperty({
+  _i11.Future<void> setUserProperty({
     required String? name,
     required String? value,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1349,26 +1365,26 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> resetAnalyticsData() => (super.noSuchMethod(
+  _i11.Future<void> resetAnalyticsData() => (super.noSuchMethod(
         Invocation.method(
           #resetAnalyticsData,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAddPaymentInfo({
+  _i11.Future<void> logAddPaymentInfo({
     String? coupon,
     String? currency,
     String? paymentType,
     double? value,
-    List<_i18.AnalyticsEventItem>? items,
-    _i18.AnalyticsCallOptions? callOptions,
+    List<_i19.AnalyticsEventItem>? items,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1383,17 +1399,17 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAddShippingInfo({
+  _i11.Future<void> logAddShippingInfo({
     String? coupon,
     String? currency,
     double? value,
     String? shippingTier,
-    List<_i18.AnalyticsEventItem>? items,
-    _i18.AnalyticsCallOptions? callOptions,
+    List<_i19.AnalyticsEventItem>? items,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1408,15 +1424,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAddToCart({
-    List<_i18.AnalyticsEventItem>? items,
+  _i11.Future<void> logAddToCart({
+    List<_i19.AnalyticsEventItem>? items,
     double? value,
     String? currency,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1429,15 +1445,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAddToWishlist({
-    List<_i18.AnalyticsEventItem>? items,
+  _i11.Future<void> logAddToWishlist({
+    List<_i19.AnalyticsEventItem>? items,
     double? value,
     String? currency,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1450,11 +1466,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logEcommercePurchase({
+  _i11.Future<void> logEcommercePurchase({
     String? currency,
     double? value,
     String? transactionId,
@@ -1493,18 +1509,18 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #travelClass: travelClass,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAdImpression({
+  _i11.Future<void> logAdImpression({
     String? adPlatform,
     String? adSource,
     String? adFormat,
     String? adUnitName,
     double? value,
     String? currency,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1520,27 +1536,26 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logAppOpen({_i18.AnalyticsCallOptions? callOptions}) =>
-      (super.noSuchMethod(
+  _i11.Future<void> logAppOpen({_i19.AnalyticsCallOptions? callOptions}) => (super.noSuchMethod(
         Invocation.method(
           #logAppOpen,
           [],
           {#callOptions: callOptions},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logBeginCheckout({
+  _i11.Future<void> logBeginCheckout({
     double? value,
     String? currency,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
     String? coupon,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1554,11 +1569,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logCampaignDetails({
+  _i11.Future<void> logCampaignDetails({
     required String? source,
     required String? medium,
     required String? campaign,
@@ -1566,7 +1581,7 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
     String? content,
     String? aclid,
     String? cp1,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1583,14 +1598,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logEarnVirtualCurrency({
+  _i11.Future<void> logEarnVirtualCurrency({
     required String? virtualCurrencyName,
     required num? value,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1602,11 +1617,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logPresentOffer({
+  _i11.Future<void> logPresentOffer({
     required String? itemId,
     required String? itemName,
     required String? itemCategory,
@@ -1631,11 +1646,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #itemLocationId: itemLocationId,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logPurchaseRefund({
+  _i11.Future<void> logPurchaseRefund({
     String? currency,
     double? value,
     String? transactionId,
@@ -1650,14 +1665,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #transactionId: transactionId,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logGenerateLead({
+  _i11.Future<void> logGenerateLead({
     String? currency,
     double? value,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1669,13 +1684,13 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logJoinGroup({
+  _i11.Future<void> logJoinGroup({
     required String? groupId,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1686,14 +1701,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logLevelUp({
+  _i11.Future<void> logLevelUp({
     required int? level,
     String? character,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1705,13 +1720,13 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logLevelStart({
+  _i11.Future<void> logLevelStart({
     required String? levelName,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1722,14 +1737,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logLevelEnd({
+  _i11.Future<void> logLevelEnd({
     required String? levelName,
     int? success,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1741,11 +1756,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSetCheckoutOption({
+  _i11.Future<void> logSetCheckoutOption({
     required int? checkoutStep,
     required String? checkoutOption,
   }) =>
@@ -1758,13 +1773,13 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #checkoutOption: checkoutOption,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logLogin({
+  _i11.Future<void> logLogin({
     String? loginMethod,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1775,15 +1790,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logPostScore({
+  _i11.Future<void> logPostScore({
     required int? score,
     int? level,
     String? character,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1796,20 +1811,20 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logPurchase({
+  _i11.Future<void> logPurchase({
     String? currency,
     String? coupon,
     double? value,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
     double? tax,
     double? shipping,
     String? transactionId,
     String? affiliation,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1827,15 +1842,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logRemoveFromCart({
+  _i11.Future<void> logRemoveFromCart({
     String? currency,
     double? value,
-    List<_i18.AnalyticsEventItem>? items,
-    _i18.AnalyticsCallOptions? callOptions,
+    List<_i19.AnalyticsEventItem>? items,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1848,14 +1863,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logScreenView({
+  _i11.Future<void> logScreenView({
     String? screenClass,
     String? screenName,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1867,15 +1882,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSelectItem({
+  _i11.Future<void> logSelectItem({
     String? itemListId,
     String? itemListName,
-    List<_i18.AnalyticsEventItem>? items,
-    _i18.AnalyticsCallOptions? callOptions,
+    List<_i19.AnalyticsEventItem>? items,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1888,18 +1903,18 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSelectPromotion({
+  _i11.Future<void> logSelectPromotion({
     String? creativeName,
     String? creativeSlot,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
     String? locationId,
     String? promotionId,
     String? promotionName,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1915,15 +1930,15 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logViewCart({
+  _i11.Future<void> logViewCart({
     String? currency,
     double? value,
-    List<_i18.AnalyticsEventItem>? items,
-    _i18.AnalyticsCallOptions? callOptions,
+    List<_i19.AnalyticsEventItem>? items,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1936,11 +1951,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSearch({
+  _i11.Future<void> logSearch({
     required String? searchTerm,
     int? numberOfNights,
     int? numberOfRooms,
@@ -1950,7 +1965,7 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
     String? startDate,
     String? endDate,
     String? travelClass,
-    _i18.AnalyticsCallOptions? callOptions,
+    _i19.AnalyticsCallOptions? callOptions,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1969,11 +1984,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #callOptions: callOptions,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSelectContent({
+  _i11.Future<void> logSelectContent({
     required String? contentType,
     required String? itemId,
   }) =>
@@ -1986,11 +2001,11 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #itemId: itemId,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logShare({
+  _i11.Future<void> logShare({
     required String? contentType,
     required String? itemId,
     required String? method,
@@ -2005,22 +2020,21 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #method: method,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSignUp({required String? signUpMethod}) =>
-      (super.noSuchMethod(
+  _i11.Future<void> logSignUp({required String? signUpMethod}) => (super.noSuchMethod(
         Invocation.method(
           #logSignUp,
           [],
           {#signUpMethod: signUpMethod},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logSpendVirtualCurrency({
+  _i11.Future<void> logSpendVirtualCurrency({
     required String? itemName,
     required String? virtualCurrencyName,
     required num? value,
@@ -2035,43 +2049,42 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #value: value,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logTutorialBegin() => (super.noSuchMethod(
+  _i11.Future<void> logTutorialBegin() => (super.noSuchMethod(
         Invocation.method(
           #logTutorialBegin,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logTutorialComplete() => (super.noSuchMethod(
+  _i11.Future<void> logTutorialComplete() => (super.noSuchMethod(
         Invocation.method(
           #logTutorialComplete,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logUnlockAchievement({required String? id}) =>
-      (super.noSuchMethod(
+  _i11.Future<void> logUnlockAchievement({required String? id}) => (super.noSuchMethod(
         Invocation.method(
           #logUnlockAchievement,
           [],
           {#id: id},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logViewItem({
+  _i11.Future<void> logViewItem({
     String? currency,
     double? value,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2083,12 +2096,12 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #items: items,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logViewItemList({
-    List<_i18.AnalyticsEventItem>? items,
+  _i11.Future<void> logViewItemList({
+    List<_i19.AnalyticsEventItem>? items,
     String? itemListId,
     String? itemListName,
   }) =>
@@ -2102,14 +2115,14 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #itemListName: itemListName,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logViewPromotion({
+  _i11.Future<void> logViewPromotion({
     String? creativeName,
     String? creativeSlot,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
     String? locationId,
     String? promotionId,
     String? promotionName,
@@ -2127,22 +2140,21 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #promotionName: promotionName,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logViewSearchResults({required String? searchTerm}) =>
-      (super.noSuchMethod(
+  _i11.Future<void> logViewSearchResults({required String? searchTerm}) => (super.noSuchMethod(
         Invocation.method(
           #logViewSearchResults,
           [],
           {#searchTerm: searchTerm},
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> logRefund({
+  _i11.Future<void> logRefund({
     String? currency,
     String? coupon,
     double? value,
@@ -2150,7 +2162,7 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
     double? shipping,
     String? transactionId,
     String? affiliation,
-    List<_i18.AnalyticsEventItem>? items,
+    List<_i19.AnalyticsEventItem>? items,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2167,26 +2179,24 @@ class MockFirebaseAnalytics extends _i1.Mock implements _i18.FirebaseAnalytics {
             #items: items,
           },
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setSessionTimeoutDuration(Duration? timeout) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setSessionTimeoutDuration(Duration? timeout) => (super.noSuchMethod(
         Invocation.method(
           #setSessionTimeoutDuration,
           [timeout],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
 }
 
 /// A class which mocks [FirebaseRemoteConfig].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFirebaseRemoteConfig extends _i1.Mock
-    implements _i4.FirebaseRemoteConfig {
+class MockFirebaseRemoteConfig extends _i1.Mock implements _i4.FirebaseRemoteConfig {
   MockFirebaseRemoteConfig() {
     _i1.throwOnMissingStub(this);
   }
@@ -2231,39 +2241,39 @@ class MockFirebaseRemoteConfig extends _i1.Mock
         returnValue: false,
       ) as bool);
   @override
-  _i10.Future<bool> activate() => (super.noSuchMethod(
+  _i11.Future<bool> activate() => (super.noSuchMethod(
         Invocation.method(
           #activate,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
-  _i10.Future<void> ensureInitialized() => (super.noSuchMethod(
+  _i11.Future<void> ensureInitialized() => (super.noSuchMethod(
         Invocation.method(
           #ensureInitialized,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> fetch() => (super.noSuchMethod(
+  _i11.Future<void> fetch() => (super.noSuchMethod(
         Invocation.method(
           #fetch,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<bool> fetchAndActivate() => (super.noSuchMethod(
+  _i11.Future<bool> fetchAndActivate() => (super.noSuchMethod(
         Invocation.method(
           #fetchAndActivate,
           [],
         ),
-        returnValue: _i10.Future<bool>.value(false),
-      ) as _i10.Future<bool>);
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
   Map<String, _i4.RemoteConfigValue> getAll() => (super.noSuchMethod(
         Invocation.method(
@@ -2319,28 +2329,25 @@ class MockFirebaseRemoteConfig extends _i1.Mock
         ),
       ) as _i4.RemoteConfigValue);
   @override
-  _i10.Future<void> setConfigSettings(
-          _i4.RemoteConfigSettings? remoteConfigSettings) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setConfigSettings(_i4.RemoteConfigSettings? remoteConfigSettings) => (super.noSuchMethod(
         Invocation.method(
           #setConfigSettings,
           [remoteConfigSettings],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> setDefaults(Map<String, dynamic>? defaultParameters) =>
-      (super.noSuchMethod(
+  _i11.Future<void> setDefaults(Map<String, dynamic>? defaultParameters) => (super.noSuchMethod(
         Invocation.method(
           #setDefaults,
           [defaultParameters],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  void addListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void addListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #addListener,
           [listener],
@@ -2348,7 +2355,7 @@ class MockFirebaseRemoteConfig extends _i1.Mock
         returnValueForMissingStub: null,
       );
   @override
-  void removeListener(_i14.VoidCallback? listener) => super.noSuchMethod(
+  void removeListener(_i15.VoidCallback? listener) => super.noSuchMethod(
         Invocation.method(
           #removeListener,
           [listener],
@@ -2382,43 +2389,81 @@ class MockUnsplashService extends _i1.Mock implements _i5.UnsplashService {
   }
 
   @override
-  _i10.Future<_i5.Photo> randomPhoto(String? query) => (super.noSuchMethod(
+  _i11.Future<_i5.Photo> randomPhoto(String? query) => (super.noSuchMethod(
         Invocation.method(
           #randomPhoto,
           [query],
         ),
-        returnValue: _i10.Future<_i5.Photo>.value(_FakePhoto_5(
+        returnValue: _i11.Future<_i5.Photo>.value(_FakePhoto_5(
           this,
           Invocation.method(
             #randomPhoto,
             [query],
           ),
         )),
-      ) as _i10.Future<_i5.Photo>);
+      ) as _i11.Future<_i5.Photo>);
   @override
-  _i10.Future<List<_i5.Photo>> searchPhotos(String? query) =>
-      (super.noSuchMethod(
+  _i11.Future<List<_i5.Photo>> searchPhotos(String? query) => (super.noSuchMethod(
         Invocation.method(
           #searchPhotos,
           [query],
         ),
-        returnValue: _i10.Future<List<_i5.Photo>>.value(<_i5.Photo>[]),
-      ) as _i10.Future<List<_i5.Photo>>);
+        returnValue: _i11.Future<List<_i5.Photo>>.value(<_i5.Photo>[]),
+      ) as _i11.Future<List<_i5.Photo>>);
   @override
-  _i10.Future<_i11.Uint8List> downloadPhoto(_i5.Photo? photo) =>
-      (super.noSuchMethod(
+  _i11.Future<_i12.Uint8List> downloadPhoto(_i5.Photo? photo) => (super.noSuchMethod(
         Invocation.method(
           #downloadPhoto,
           [photo],
         ),
-        returnValue: _i10.Future<_i11.Uint8List>.value(_i11.Uint8List(0)),
-      ) as _i10.Future<_i11.Uint8List>);
+        returnValue: _i11.Future<_i12.Uint8List>.value(_i12.Uint8List(0)),
+      ) as _i11.Future<_i12.Uint8List>);
+}
+
+/// A class which mocks [WallhavenService].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockWallhavenService extends _i1.Mock implements _i6.WallhavenService {
+  MockWallhavenService() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i11.Future<_i6.Wallpaper> randomWallpaper(List<String>? tags) => (super.noSuchMethod(
+        Invocation.method(
+          #randomWallpaper,
+          [tags],
+        ),
+        returnValue: _i11.Future<_i6.Wallpaper>.value(_FakeWallpaper_6(
+          this,
+          Invocation.method(
+            #randomWallpaper,
+            [tags],
+          ),
+        )),
+      ) as _i11.Future<_i6.Wallpaper>);
+  @override
+  _i11.Future<List<_i6.Wallpaper>> searchWallpapers(List<String>? tags) => (super.noSuchMethod(
+        Invocation.method(
+          #searchWallpapers,
+          [tags],
+        ),
+        returnValue: _i11.Future<List<_i6.Wallpaper>>.value(<_i6.Wallpaper>[]),
+      ) as _i11.Future<List<_i6.Wallpaper>>);
+  @override
+  _i11.Future<_i12.Uint8List> downloadWallpaper(_i6.Wallpaper? wallpaper) => (super.noSuchMethod(
+        Invocation.method(
+          #downloadWallpaper,
+          [wallpaper],
+        ),
+        returnValue: _i11.Future<_i12.Uint8List>.value(_i12.Uint8List(0)),
+      ) as _i11.Future<_i12.Uint8List>);
 }
 
 /// A class which mocks [FLauncherDatabase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
+class MockFLauncherDatabase extends _i1.Mock implements _i8.FLauncherDatabase {
   MockFLauncherDatabase() {
     _i1.throwOnMissingStub(this);
   }
@@ -2442,134 +2487,132 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
         returnValue: 0,
       ) as int);
   @override
-  _i6.MigrationStrategy get migration => (super.noSuchMethod(
+  _i7.MigrationStrategy get migration => (super.noSuchMethod(
         Invocation.getter(#migration),
-        returnValue: _FakeMigrationStrategy_6(
+        returnValue: _FakeMigrationStrategy_7(
           this,
           Invocation.getter(#migration),
         ),
-      ) as _i6.MigrationStrategy);
+      ) as _i7.MigrationStrategy);
   @override
-  _i7.$AppsTable get apps => (super.noSuchMethod(
+  _i8.$AppsTable get apps => (super.noSuchMethod(
         Invocation.getter(#apps),
-        returnValue: _Fake$AppsTable_7(
+        returnValue: _Fake$AppsTable_8(
           this,
           Invocation.getter(#apps),
         ),
-      ) as _i7.$AppsTable);
+      ) as _i8.$AppsTable);
   @override
-  _i7.$CategoriesTable get categories => (super.noSuchMethod(
+  _i8.$CategoriesTable get categories => (super.noSuchMethod(
         Invocation.getter(#categories),
-        returnValue: _Fake$CategoriesTable_8(
+        returnValue: _Fake$CategoriesTable_9(
           this,
           Invocation.getter(#categories),
         ),
-      ) as _i7.$CategoriesTable);
+      ) as _i8.$CategoriesTable);
   @override
-  _i7.$AppsCategoriesTable get appsCategories => (super.noSuchMethod(
+  _i8.$AppsCategoriesTable get appsCategories => (super.noSuchMethod(
         Invocation.getter(#appsCategories),
-        returnValue: _Fake$AppsCategoriesTable_9(
+        returnValue: _Fake$AppsCategoriesTable_10(
           this,
           Invocation.getter(#appsCategories),
         ),
-      ) as _i7.$AppsCategoriesTable);
+      ) as _i8.$AppsCategoriesTable);
   @override
-  Iterable<_i6.TableInfo<_i6.Table, Object?>> get allTables =>
-      (super.noSuchMethod(
+  Iterable<_i7.TableInfo<_i7.Table, Object?>> get allTables => (super.noSuchMethod(
         Invocation.getter(#allTables),
-        returnValue: <_i6.TableInfo<_i6.Table, Object?>>[],
-      ) as Iterable<_i6.TableInfo<_i6.Table, Object?>>);
+        returnValue: <_i7.TableInfo<_i7.Table, Object?>>[],
+      ) as Iterable<_i7.TableInfo<_i7.Table, Object?>>);
   @override
-  List<_i6.DatabaseSchemaEntity> get allSchemaEntities => (super.noSuchMethod(
+  List<_i7.DatabaseSchemaEntity> get allSchemaEntities => (super.noSuchMethod(
         Invocation.getter(#allSchemaEntities),
-        returnValue: <_i6.DatabaseSchemaEntity>[],
-      ) as List<_i6.DatabaseSchemaEntity>);
+        returnValue: <_i7.DatabaseSchemaEntity>[],
+      ) as List<_i7.DatabaseSchemaEntity>);
   @override
-  _i6.GeneratedDatabase get attachedDatabase => (super.noSuchMethod(
+  _i7.GeneratedDatabase get attachedDatabase => (super.noSuchMethod(
         Invocation.getter(#attachedDatabase),
-        returnValue: _FakeGeneratedDatabase_10(
+        returnValue: _FakeGeneratedDatabase_11(
           this,
           Invocation.getter(#attachedDatabase),
         ),
-      ) as _i6.GeneratedDatabase);
+      ) as _i7.GeneratedDatabase);
   @override
-  _i6.DriftDatabaseOptions get options => (super.noSuchMethod(
+  _i7.DriftDatabaseOptions get options => (super.noSuchMethod(
         Invocation.getter(#options),
-        returnValue: _FakeDriftDatabaseOptions_11(
+        returnValue: _FakeDriftDatabaseOptions_12(
           this,
           Invocation.getter(#options),
         ),
-      ) as _i6.DriftDatabaseOptions);
+      ) as _i7.DriftDatabaseOptions);
   @override
-  _i6.StreamQueryUpdateRules get streamUpdateRules => (super.noSuchMethod(
+  _i7.StreamQueryUpdateRules get streamUpdateRules => (super.noSuchMethod(
         Invocation.getter(#streamUpdateRules),
-        returnValue: _FakeStreamQueryUpdateRules_12(
+        returnValue: _FakeStreamQueryUpdateRules_13(
           this,
           Invocation.getter(#streamUpdateRules),
         ),
-      ) as _i6.StreamQueryUpdateRules);
+      ) as _i7.StreamQueryUpdateRules);
   @override
-  _i6.DatabaseConnection get connection => (super.noSuchMethod(
+  _i7.DatabaseConnection get connection => (super.noSuchMethod(
         Invocation.getter(#connection),
-        returnValue: _FakeDatabaseConnection_13(
+        returnValue: _FakeDatabaseConnection_14(
           this,
           Invocation.getter(#connection),
         ),
-      ) as _i6.DatabaseConnection);
+      ) as _i7.DatabaseConnection);
   @override
-  _i6.SqlTypes get typeMapping => (super.noSuchMethod(
+  _i7.SqlTypes get typeMapping => (super.noSuchMethod(
         Invocation.getter(#typeMapping),
-        returnValue: _FakeSqlTypes_14(
+        returnValue: _FakeSqlTypes_15(
           this,
           Invocation.getter(#typeMapping),
         ),
-      ) as _i6.SqlTypes);
+      ) as _i7.SqlTypes);
   @override
-  _i6.QueryExecutor get executor => (super.noSuchMethod(
+  _i7.QueryExecutor get executor => (super.noSuchMethod(
         Invocation.getter(#executor),
-        returnValue: _FakeQueryExecutor_15(
+        returnValue: _FakeQueryExecutor_16(
           this,
           Invocation.getter(#executor),
         ),
-      ) as _i6.QueryExecutor);
+      ) as _i7.QueryExecutor);
   @override
-  _i8.StreamQueryStore get streamQueries => (super.noSuchMethod(
+  _i9.StreamQueryStore get streamQueries => (super.noSuchMethod(
         Invocation.getter(#streamQueries),
-        returnValue: _FakeStreamQueryStore_16(
+        returnValue: _FakeStreamQueryStore_17(
           this,
           Invocation.getter(#streamQueries),
         ),
-      ) as _i8.StreamQueryStore);
+      ) as _i9.StreamQueryStore);
   @override
-  _i6.DatabaseConnectionUser get resolvedEngine => (super.noSuchMethod(
+  _i7.DatabaseConnectionUser get resolvedEngine => (super.noSuchMethod(
         Invocation.getter(#resolvedEngine),
-        returnValue: _FakeDatabaseConnectionUser_17(
+        returnValue: _FakeDatabaseConnectionUser_18(
           this,
           Invocation.getter(#resolvedEngine),
         ),
-      ) as _i6.DatabaseConnectionUser);
+      ) as _i7.DatabaseConnectionUser);
   @override
-  _i10.Future<List<_i7.App>> listApplications() => (super.noSuchMethod(
+  _i11.Future<List<_i8.App>> listApplications() => (super.noSuchMethod(
         Invocation.method(
           #listApplications,
           [],
         ),
-        returnValue: _i10.Future<List<_i7.App>>.value(<_i7.App>[]),
-      ) as _i10.Future<List<_i7.App>>);
+        returnValue: _i11.Future<List<_i8.App>>.value(<_i8.App>[]),
+      ) as _i11.Future<List<_i8.App>>);
   @override
-  _i10.Future<void> persistApps(List<_i7.AppsCompanion>? applications) =>
-      (super.noSuchMethod(
+  _i11.Future<void> persistApps(List<_i8.AppsCompanion>? applications) => (super.noSuchMethod(
         Invocation.method(
           #persistApps,
           [applications],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> updateApp(
+  _i11.Future<void> updateApp(
     String? packageName,
-    _i7.AppsCompanion? value,
+    _i8.AppsCompanion? value,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2579,52 +2622,49 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             value,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> deleteApps(List<String>? packageNames) =>
-      (super.noSuchMethod(
+  _i11.Future<void> deleteApps(List<String>? packageNames) => (super.noSuchMethod(
         Invocation.method(
           #deleteApps,
           [packageNames],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> insertCategory(_i7.CategoriesCompanion? category) =>
-      (super.noSuchMethod(
+  _i11.Future<void> insertCategory(_i8.CategoriesCompanion? category) => (super.noSuchMethod(
         Invocation.method(
           #insertCategory,
           [category],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> deleteCategory(int? id) => (super.noSuchMethod(
+  _i11.Future<void> deleteCategory(int? id) => (super.noSuchMethod(
         Invocation.method(
           #deleteCategory,
           [id],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> updateCategories(List<_i7.CategoriesCompanion>? values) =>
-      (super.noSuchMethod(
+  _i11.Future<void> updateCategories(List<_i8.CategoriesCompanion>? values) => (super.noSuchMethod(
         Invocation.method(
           #updateCategories,
           [values],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> updateCategory(
+  _i11.Future<void> updateCategory(
     int? id,
-    _i7.CategoriesCompanion? value,
+    _i8.CategoriesCompanion? value,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2634,11 +2674,11 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             value,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> deleteAppCategory(
+  _i11.Future<void> deleteAppCategory(
     int? categoryId,
     String? packageName,
   ) =>
@@ -2650,68 +2690,61 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             packageName,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> insertAppsCategories(
-          List<_i7.AppsCategoriesCompanion>? value) =>
-      (super.noSuchMethod(
+  _i11.Future<void> insertAppsCategories(List<_i8.AppsCategoriesCompanion>? value) => (super.noSuchMethod(
         Invocation.method(
           #insertAppsCategories,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> replaceAppsCategories(
-          List<_i7.AppsCategoriesCompanion>? value) =>
-      (super.noSuchMethod(
+  _i11.Future<void> replaceAppsCategories(List<_i8.AppsCategoriesCompanion>? value) => (super.noSuchMethod(
         Invocation.method(
           #replaceAppsCategories,
           [value],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<List<_i7.CategoryWithApps>> listCategoriesWithVisibleApps() =>
-      (super.noSuchMethod(
+  _i11.Future<List<_i8.CategoryWithApps>> listCategoriesWithVisibleApps() => (super.noSuchMethod(
         Invocation.method(
           #listCategoriesWithVisibleApps,
           [],
         ),
-        returnValue: _i10.Future<List<_i7.CategoryWithApps>>.value(
-            <_i7.CategoryWithApps>[]),
-      ) as _i10.Future<List<_i7.CategoryWithApps>>);
+        returnValue: _i11.Future<List<_i8.CategoryWithApps>>.value(<_i8.CategoryWithApps>[]),
+      ) as _i11.Future<List<_i8.CategoryWithApps>>);
   @override
-  _i10.Future<int?> nextAppCategoryOrder(int? categoryId) =>
-      (super.noSuchMethod(
+  _i11.Future<int?> nextAppCategoryOrder(int? categoryId) => (super.noSuchMethod(
         Invocation.method(
           #nextAppCategoryOrder,
           [categoryId],
         ),
-        returnValue: _i10.Future<int?>.value(),
-      ) as _i10.Future<int?>);
+        returnValue: _i11.Future<int?>.value(),
+      ) as _i11.Future<int?>);
   @override
-  _i6.Migrator createMigrator() => (super.noSuchMethod(
+  _i7.Migrator createMigrator() => (super.noSuchMethod(
         Invocation.method(
           #createMigrator,
           [],
         ),
-        returnValue: _FakeMigrator_18(
+        returnValue: _FakeMigrator_19(
           this,
           Invocation.method(
             #createMigrator,
             [],
           ),
         ),
-      ) as _i6.Migrator);
+      ) as _i7.Migrator);
   @override
-  _i10.Future<void> beforeOpen(
-    _i6.QueryExecutor? executor,
-    _i6.OpeningDetails? details,
+  _i11.Future<void> beforeOpen(
+    _i7.QueryExecutor? executor,
+    _i7.OpeningDetails? details,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2721,38 +2754,34 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             details,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<void> close() => (super.noSuchMethod(
+  _i11.Future<void> close() => (super.noSuchMethod(
         Invocation.method(
           #close,
           [],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Stream<List<Map<String, Object?>>> createStream(
-          _i8.QueryStreamFetcher? stmt) =>
-      (super.noSuchMethod(
+  _i11.Stream<List<Map<String, Object?>>> createStream(_i9.QueryStreamFetcher? stmt) => (super.noSuchMethod(
         Invocation.method(
           #createStream,
           [stmt],
         ),
-        returnValue: _i10.Stream<List<Map<String, Object?>>>.empty(),
-      ) as _i10.Stream<List<Map<String, Object?>>>);
+        returnValue: _i11.Stream<List<Map<String, Object?>>>.empty(),
+      ) as _i11.Stream<List<Map<String, Object?>>>);
   @override
   T alias<T, D>(
-    _i6.ResultSetImplementation<T, D>? table,
+    _i7.ResultSetImplementation<T, D>? table,
     String? alias,
   ) =>
-      throw UnsupportedError(
-          '\'alias\' cannot be used without a mockito fallback generator.');
+      throw UnsupportedError('\'alias\' cannot be used without a mockito fallback generator.');
   @override
-  void markTablesUpdated(Iterable<_i6.TableInfo<_i6.Table, dynamic>>? tables) =>
-      super.noSuchMethod(
+  void markTablesUpdated(Iterable<_i7.TableInfo<_i7.Table, dynamic>>? tables) => super.noSuchMethod(
         Invocation.method(
           #markTablesUpdated,
           [tables],
@@ -2760,7 +2789,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
         returnValueForMissingStub: null,
       );
   @override
-  void notifyUpdates(Set<_i6.TableUpdate>? updates) => super.noSuchMethod(
+  void notifyUpdates(Set<_i7.TableUpdate>? updates) => super.noSuchMethod(
         Invocation.method(
           #notifyUpdates,
           [updates],
@@ -2768,60 +2797,53 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
         returnValueForMissingStub: null,
       );
   @override
-  _i10.Stream<Set<_i6.TableUpdate>> tableUpdates(
-          [_i6.TableUpdateQuery? query = const _i6.TableUpdateQuery.any()]) =>
+  _i11.Stream<Set<_i7.TableUpdate>> tableUpdates([_i7.TableUpdateQuery? query = const _i7.TableUpdateQuery.any()]) =>
       (super.noSuchMethod(
         Invocation.method(
           #tableUpdates,
           [query],
         ),
-        returnValue: _i10.Stream<Set<_i6.TableUpdate>>.empty(),
-      ) as _i10.Stream<Set<_i6.TableUpdate>>);
+        returnValue: _i11.Stream<Set<_i7.TableUpdate>>.empty(),
+      ) as _i11.Stream<Set<_i7.TableUpdate>>);
   @override
-  _i10.Future<T> doWhenOpened<T>(
-          _i10.FutureOr<T> Function(_i6.QueryExecutor)? fn) =>
-      (super.noSuchMethod(
+  _i11.Future<T> doWhenOpened<T>(_i11.FutureOr<T> Function(_i7.QueryExecutor)? fn) => (super.noSuchMethod(
         Invocation.method(
           #doWhenOpened,
           [fn],
         ),
-        returnValue: _i10.Future<T>.value(null),
-      ) as _i10.Future<T>);
+        returnValue: _i11.Future<T>.value(null),
+      ) as _i11.Future<T>);
   @override
-  _i6.InsertStatement<T, D> into<T extends _i6.Table, D>(
-          _i6.TableInfo<T, D>? table) =>
-      (super.noSuchMethod(
+  _i7.InsertStatement<T, D> into<T extends _i7.Table, D>(_i7.TableInfo<T, D>? table) => (super.noSuchMethod(
         Invocation.method(
           #into,
           [table],
         ),
-        returnValue: _FakeInsertStatement_19<T, D>(
+        returnValue: _FakeInsertStatement_20<T, D>(
           this,
           Invocation.method(
             #into,
             [table],
           ),
         ),
-      ) as _i6.InsertStatement<T, D>);
+      ) as _i7.InsertStatement<T, D>);
   @override
-  _i6.UpdateStatement<Tbl, R> update<Tbl extends _i6.Table, R>(
-          _i6.TableInfo<Tbl, R>? table) =>
-      (super.noSuchMethod(
+  _i7.UpdateStatement<Tbl, R> update<Tbl extends _i7.Table, R>(_i7.TableInfo<Tbl, R>? table) => (super.noSuchMethod(
         Invocation.method(
           #update,
           [table],
         ),
-        returnValue: _FakeUpdateStatement_20<Tbl, R>(
+        returnValue: _FakeUpdateStatement_21<Tbl, R>(
           this,
           Invocation.method(
             #update,
             [table],
           ),
         ),
-      ) as _i6.UpdateStatement<Tbl, R>);
+      ) as _i7.UpdateStatement<Tbl, R>);
   @override
-  _i6.SimpleSelectStatement<T, R> select<T extends _i6.HasResultSet, R>(
-    _i6.ResultSetImplementation<T, R>? table, {
+  _i7.SimpleSelectStatement<T, R> select<T extends _i7.HasResultSet, R>(
+    _i7.ResultSetImplementation<T, R>? table, {
     bool? distinct = false,
   }) =>
       (super.noSuchMethod(
@@ -2830,7 +2852,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
           [table],
           {#distinct: distinct},
         ),
-        returnValue: _FakeSimpleSelectStatement_21<T, R>(
+        returnValue: _FakeSimpleSelectStatement_22<T, R>(
           this,
           Invocation.method(
             #select,
@@ -2838,10 +2860,10 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             {#distinct: distinct},
           ),
         ),
-      ) as _i6.SimpleSelectStatement<T, R>);
+      ) as _i7.SimpleSelectStatement<T, R>);
   @override
-  _i6.JoinedSelectStatement<T, R> selectOnly<T extends _i6.HasResultSet, R>(
-    _i6.ResultSetImplementation<T, R>? table, {
+  _i7.JoinedSelectStatement<T, R> selectOnly<T extends _i7.HasResultSet, R>(
+    _i7.ResultSetImplementation<T, R>? table, {
     bool? distinct = false,
   }) =>
       (super.noSuchMethod(
@@ -2850,7 +2872,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
           [table],
           {#distinct: distinct},
         ),
-        returnValue: _FakeJoinedSelectStatement_22<T, R>(
+        returnValue: _FakeJoinedSelectStatement_23<T, R>(
           this,
           Invocation.method(
             #selectOnly,
@@ -2858,29 +2880,27 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             {#distinct: distinct},
           ),
         ),
-      ) as _i6.JoinedSelectStatement<T, R>);
+      ) as _i7.JoinedSelectStatement<T, R>);
   @override
-  _i6.DeleteStatement<T, D> delete<T extends _i6.Table, D>(
-          _i6.TableInfo<T, D>? table) =>
-      (super.noSuchMethod(
+  _i7.DeleteStatement<T, D> delete<T extends _i7.Table, D>(_i7.TableInfo<T, D>? table) => (super.noSuchMethod(
         Invocation.method(
           #delete,
           [table],
         ),
-        returnValue: _FakeDeleteStatement_23<T, D>(
+        returnValue: _FakeDeleteStatement_24<T, D>(
           this,
           Invocation.method(
             #delete,
             [table],
           ),
         ),
-      ) as _i6.DeleteStatement<T, D>);
+      ) as _i7.DeleteStatement<T, D>);
   @override
-  _i10.Future<int> customUpdate(
+  _i11.Future<int> customUpdate(
     String? query, {
-    List<_i6.Variable<Object>>? variables = const [],
-    Set<_i6.TableInfo<_i6.Table, dynamic>>? updates,
-    _i6.UpdateKind? updateKind,
+    List<_i7.Variable<Object>>? variables = const [],
+    Set<_i7.TableInfo<_i7.Table, dynamic>>? updates,
+    _i7.UpdateKind? updateKind,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2892,13 +2912,13 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #updateKind: updateKind,
           },
         ),
-        returnValue: _i10.Future<int>.value(0),
-      ) as _i10.Future<int>);
+        returnValue: _i11.Future<int>.value(0),
+      ) as _i11.Future<int>);
   @override
-  _i10.Future<int> customInsert(
+  _i11.Future<int> customInsert(
     String? query, {
-    List<_i6.Variable<Object>>? variables = const [],
-    Set<_i6.TableInfo<_i6.Table, dynamic>>? updates,
+    List<_i7.Variable<Object>>? variables = const [],
+    Set<_i7.TableInfo<_i7.Table, dynamic>>? updates,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2909,14 +2929,14 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #updates: updates,
           },
         ),
-        returnValue: _i10.Future<int>.value(0),
-      ) as _i10.Future<int>);
+        returnValue: _i11.Future<int>.value(0),
+      ) as _i11.Future<int>);
   @override
-  _i10.Future<List<_i6.QueryRow>> customWriteReturning(
+  _i11.Future<List<_i7.QueryRow>> customWriteReturning(
     String? query, {
-    List<_i6.Variable<Object>>? variables = const [],
-    Set<_i6.TableInfo<_i6.Table, dynamic>>? updates,
-    _i6.UpdateKind? updateKind,
+    List<_i7.Variable<Object>>? variables = const [],
+    Set<_i7.TableInfo<_i7.Table, dynamic>>? updates,
+    _i7.UpdateKind? updateKind,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2928,13 +2948,13 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #updateKind: updateKind,
           },
         ),
-        returnValue: _i10.Future<List<_i6.QueryRow>>.value(<_i6.QueryRow>[]),
-      ) as _i10.Future<List<_i6.QueryRow>>);
+        returnValue: _i11.Future<List<_i7.QueryRow>>.value(<_i7.QueryRow>[]),
+      ) as _i11.Future<List<_i7.QueryRow>>);
   @override
-  _i6.Selectable<_i6.QueryRow> customSelect(
+  _i7.Selectable<_i7.QueryRow> customSelect(
     String? query, {
-    List<_i6.Variable<Object>>? variables = const [],
-    Set<_i6.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
+    List<_i7.Variable<Object>>? variables = const [],
+    Set<_i7.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2945,7 +2965,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #readsFrom: readsFrom,
           },
         ),
-        returnValue: _FakeSelectable_24<_i6.QueryRow>(
+        returnValue: _FakeSelectable_25<_i7.QueryRow>(
           this,
           Invocation.method(
             #customSelect,
@@ -2956,12 +2976,12 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             },
           ),
         ),
-      ) as _i6.Selectable<_i6.QueryRow>);
+      ) as _i7.Selectable<_i7.QueryRow>);
   @override
-  _i6.Selectable<_i6.QueryRow> customSelectQuery(
+  _i7.Selectable<_i7.QueryRow> customSelectQuery(
     String? query, {
-    List<_i6.Variable<Object>>? variables = const [],
-    Set<_i6.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
+    List<_i7.Variable<Object>>? variables = const [],
+    Set<_i7.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -2972,7 +2992,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #readsFrom: readsFrom,
           },
         ),
-        returnValue: _FakeSelectable_24<_i6.QueryRow>(
+        returnValue: _FakeSelectable_25<_i7.QueryRow>(
           this,
           Invocation.method(
             #customSelectQuery,
@@ -2983,9 +3003,9 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             },
           ),
         ),
-      ) as _i6.Selectable<_i6.QueryRow>);
+      ) as _i7.Selectable<_i7.QueryRow>);
   @override
-  _i10.Future<void> customStatement(
+  _i11.Future<void> customStatement(
     String? statement, [
     List<dynamic>? args,
   ]) =>
@@ -2997,12 +3017,12 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             args,
           ],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i10.Future<T> transaction<T>(
-    _i10.Future<T> Function()? action, {
+  _i11.Future<T> transaction<T>(
+    _i11.Future<T> Function()? action, {
     bool? requireNew = false,
   }) =>
       (super.noSuchMethod(
@@ -3011,22 +3031,20 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
           [action],
           {#requireNew: requireNew},
         ),
-        returnValue: _i10.Future<T>.value(null),
-      ) as _i10.Future<T>);
+        returnValue: _i11.Future<T>.value(null),
+      ) as _i11.Future<T>);
   @override
-  _i10.Future<void> batch(
-          _i10.FutureOr<void> Function(_i6.Batch)? runInBatch) =>
-      (super.noSuchMethod(
+  _i11.Future<void> batch(_i11.FutureOr<void> Function(_i7.Batch)? runInBatch) => (super.noSuchMethod(
         Invocation.method(
           #batch,
           [runInBatch],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
-  _i6.GenerationContext $write(
-    _i6.Component? component, {
+  _i7.GenerationContext $write(
+    _i7.Component? component, {
     bool? hasMultipleTables,
     int? startIndex,
   }) =>
@@ -3039,7 +3057,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             #startIndex: startIndex,
           },
         ),
-        returnValue: _FakeGenerationContext_25(
+        returnValue: _FakeGenerationContext_26(
           this,
           Invocation.method(
             #$write,
@@ -3050,11 +3068,11 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             },
           ),
         ),
-      ) as _i6.GenerationContext);
+      ) as _i7.GenerationContext);
   @override
-  _i6.GenerationContext $writeInsertable(
-    _i6.TableInfo<_i6.Table, dynamic>? table,
-    _i6.Insertable<dynamic>? insertable, {
+  _i7.GenerationContext $writeInsertable(
+    _i7.TableInfo<_i7.Table, dynamic>? table,
+    _i7.Insertable<dynamic>? insertable, {
     int? startIndex,
   }) =>
       (super.noSuchMethod(
@@ -3066,7 +3084,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
           ],
           {#startIndex: startIndex},
         ),
-        returnValue: _FakeGenerationContext_25(
+        returnValue: _FakeGenerationContext_26(
           this,
           Invocation.method(
             #$writeInsertable,
@@ -3077,7 +3095,7 @@ class MockFLauncherDatabase extends _i1.Mock implements _i7.FLauncherDatabase {
             {#startIndex: startIndex},
           ),
         ),
-      ) as _i6.GenerationContext);
+      ) as _i7.GenerationContext);
   @override
   String $expandVar(
     int? start,

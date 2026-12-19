@@ -26,6 +26,7 @@ import 'package:flauncher/providers/ticker_model.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/providers/watch_next_service.dart';
 import 'package:flauncher/unsplash_service.dart';
+import 'package:flauncher/wallhaven_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -44,6 +45,7 @@ class FLauncherApp extends StatelessWidget {
   final FLauncherChannel _fLauncherChannel;
   final FLauncherDatabase _fLauncherDatabase;
   final UnsplashService _unsplashService;
+  final WallhavenService _wallhavenService;
   final FirebaseRemoteConfig _firebaseRemoteConfig;
 
   static const MaterialColor _swatch = MaterialColor(0xFF011526, <int, Color>{
@@ -67,6 +69,7 @@ class FLauncherApp extends StatelessWidget {
     this._fLauncherChannel,
     this._fLauncherDatabase,
     this._unsplashService,
+    this._wallhavenService,
     this._firebaseRemoteConfig,
   );
 
@@ -80,7 +83,7 @@ class FLauncherApp extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => AppsService(_fLauncherChannel, _fLauncherDatabase)),
           ChangeNotifierProvider(create: (_) => WatchNextService(_fLauncherChannel)),
           ChangeNotifierProxyProvider<SettingsService, WallpaperService>(
-              create: (_) => WallpaperService(_imagePicker, _fLauncherChannel, _unsplashService),
+              create: (_) => WallpaperService(_imagePicker, _fLauncherChannel, _unsplashService, _wallhavenService),
               update: (_, settingsService, wallpaperService) => wallpaperService!..settingsService = settingsService),
           Provider<TickerModel>(create: (context) => TickerModel(null))
         ],

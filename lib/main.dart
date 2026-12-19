@@ -26,6 +26,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/unsplash_service.dart';
+import 'package:flauncher/wallhaven_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
@@ -55,6 +56,7 @@ Future<void> main() async {
     final remoteConfig = await _initFirebaseRemoteConfig();
     final fLauncherDatabase = FLauncherDatabase(connect());
     final unsplashService = UnsplashService(Client(), remoteConfig.getString("unsplash_access_key"));
+    final wallhavenService = WallhavenService(Client(), () => remoteConfig.getString("wallhaven_key"));
     runApp(
       FLauncherApp(
         sharedPreferences,
@@ -64,6 +66,7 @@ Future<void> main() async {
         fLauncherChannel,
         fLauncherDatabase,
         unsplashService,
+        wallhavenService,
         remoteConfig,
       ),
     );
@@ -72,7 +75,8 @@ Future<void> main() async {
 
 Future<FirebaseRemoteConfig> _initFirebaseRemoteConfig() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
-  await remoteConfig.setDefaults({"unsplash_enabled": false, "unsplash_access_key": "", "unsplash_secret_key": ""});
+  await remoteConfig.setDefaults(
+      {"unsplash_enabled": false, "unsplash_access_key": "", "unsplash_secret_key": "", "wallhaven_key": ""});
   await remoteConfig.setConfigSettings(
     RemoteConfigSettings(
       fetchTimeout: Duration(minutes: 1),

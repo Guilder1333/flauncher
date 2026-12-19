@@ -32,6 +32,8 @@ const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
 const _gradientUuidKey = "gradient_uuid";
 const _unsplashEnabledKey = "unsplash_enabled";
 const _unsplashAuthorKey = "unsplash_author";
+const _wallhavenKeyKey = "wallhaven_key";
+const _wallhavenLinkKey = "wallhaven_link";
 
 class SettingsService extends ChangeNotifier {
   final SharedPreferences _sharedPreferences;
@@ -55,6 +57,12 @@ class SettingsService extends ChangeNotifier {
   bool get unsplashEnabled => _firebaseRemoteConfig.getBool(_unsplashEnabledKey);
 
   String? get unsplashAuthor => _sharedPreferences.getString(_unsplashAuthorKey);
+
+  /// Wallhaven is available as soon as an API key is provided through Remote Config
+  bool get wallhavenEnabled => _firebaseRemoteConfig.getString(_wallhavenKeyKey).isNotEmpty;
+
+  /// Page of the current Wallhaven wallpaper, null when the wallpaper does not come from Wallhaven
+  String? get wallhavenLink => _sharedPreferences.getString(_wallhavenLinkKey);
 
   SettingsService(
     this._sharedPreferences,
@@ -102,6 +110,15 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setGradientUuid(String value) async {
     await _sharedPreferences.setString(_gradientUuidKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setWallhavenLink(String? value) async {
+    if (value == null) {
+      await _sharedPreferences.remove(_wallhavenLinkKey);
+    } else {
+      await _sharedPreferences.setString(_wallhavenLinkKey, value);
+    }
     notifyListeners();
   }
 
