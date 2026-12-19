@@ -96,6 +96,13 @@ class SettingsPanelPage extends StatelessWidget {
                 title: Text("App card highlight animation"),
                 dense: true,
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                value: settingsService.watchNextEnabled,
+                onChanged: (value) => settingsService.setWatchNextEnabled(value),
+                title: Text("Show Watch Next"),
+                dense: true,
+              ),
               Divider(),
               SwitchListTile(
                 contentPadding: EdgeInsets.symmetric(horizontal: 8),

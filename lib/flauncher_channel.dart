@@ -44,6 +44,18 @@ class FLauncherChannel {
 
   Future<void> startAmbientMode() async => await _methodChannel.invokeMethod("startAmbientMode");
 
+  Future<bool> hasWatchNextPermission() async => await _methodChannel.invokeMethod('hasWatchNextPermission');
+
+  Future<bool> requestWatchNextPermission() async => await _methodChannel.invokeMethod('requestWatchNextPermission');
+
+  Future<List<dynamic>> getWatchNextPrograms() async =>
+      (await _methodChannel.invokeListMethod('getWatchNextPrograms'))!;
+
+  Future<bool> launchWatchNextProgram(String intentUri) async =>
+      await _methodChannel.invokeMethod('launchWatchNextProgram', intentUri);
+
+  Future<Uint8List?> loadImage(String uri) async => await _methodChannel.invokeMethod('loadImage', uri);
+
   void addAppsChangedListener(void Function(Map<dynamic, dynamic>) listener) =>
       _eventChannel.receiveBroadcastStream().listen((event) => listener(event));
 }

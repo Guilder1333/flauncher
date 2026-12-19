@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _crashReportsEnabledKey = "crash_reports_enabled";
 const _analyticsEnabledKey = "analytics_enabled";
 const _use24HourTimeFormatKey = "use_24_hour_time_format";
+const _watchNextEnabledKey = "watch_next_enabled";
 const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
 const _gradientUuidKey = "gradient_uuid";
 const _unsplashEnabledKey = "unsplash_enabled";
@@ -46,6 +47,8 @@ class SettingsService extends ChangeNotifier {
   bool get use24HourTimeFormat => _sharedPreferences.getBool(_use24HourTimeFormatKey) ?? true;
 
   bool get appHighlightAnimationEnabled => _sharedPreferences.getBool(_appHighlightAnimationEnabledKey) ?? true;
+
+  bool get watchNextEnabled => _sharedPreferences.getBool(_watchNextEnabledKey) ?? true;
 
   String? get gradientUuid => _sharedPreferences.getString(_gradientUuidKey);
 
@@ -89,6 +92,11 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setAppHighlightAnimationEnabled(bool value) async {
     await _sharedPreferences.setBool(_appHighlightAnimationEnabledKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setWatchNextEnabled(bool value) async {
+    await _sharedPreferences.setBool(_watchNextEnabledKey, value);
     notifyListeners();
   }
 
