@@ -20,10 +20,10 @@ dependencies:
   drift: ^2.5.0
   path_provider: ^2.0.13
   package_info_plus: ^3.0.3
+  http: ^0.13.5
   provider: ^6.0.5
   shared_preferences: ^2.0.18
   sqlite3_flutter_libs: ^0.5.13
-  unsplash_client: ^2.1.0+3
   webview_flutter: ^4.0.5
 
 dev_dependencies:
