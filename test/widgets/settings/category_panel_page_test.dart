@@ -18,6 +18,7 @@
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_category_dialog.dart';
 import 'package:flauncher/widgets/settings/category_panel_page.dart';
 import 'package:flutter/material.dart';
@@ -187,13 +188,53 @@ void main() {
 
     verify(appsService.deleteCategory(favoritesCategory));
   });
+
+  testWidgets("Watch Next category has no sort or type and can be hidden", (tester) async {
+    final appsService = MockAppsService();
+    final settingsService = MockSettingsService();
+    final watchNextCategory = fakeCategory(name: "Watch Next", type: CategoryType.watchNext);
+    when(appsService.categoriesWithApps).thenReturn([CategoryWithApps(watchNextCategory, [])]);
+    when(settingsService.watchNextEnabled).thenReturn(true);
+
+    await _pumpWidgetWithProviders(tester, appsService, watchNextCategory.id, settingsService: settingsService);
+
+    expect(find.text("Sort"), findsNothing);
+    expect(find.text("Type"), findsNothing);
+    expect(find.text("Row height"), findsOneWidget);
+    expect(find.text("Delete"), findsNothing);
+    expect(find.text("Show"), findsNothing);
+
+    await tester.tap(find.text("Hide"));
+
+    verify(settingsService.setWatchNextEnabled(false));
+    verifyNever(appsService.deleteCategory(any));
+  });
+
+  testWidgets("Hidden Watch Next category can be shown", (tester) async {
+    final appsService = MockAppsService();
+    final settingsService = MockSettingsService();
+    final watchNextCategory = fakeCategory(name: "Watch Next", type: CategoryType.watchNext);
+    when(appsService.categoriesWithApps).thenReturn([CategoryWithApps(watchNextCategory, [])]);
+    when(settingsService.watchNextEnabled).thenReturn(false);
+
+    await _pumpWidgetWithProviders(tester, appsService, watchNextCategory.id, settingsService: settingsService);
+    await tester.tap(find.text("Show"));
+
+    verify(settingsService.setWatchNextEnabled(true));
+  });
 }
 
-Future<void> _pumpWidgetWithProviders(WidgetTester tester, AppsService appsService, int categoryId) async {
+Future<void> _pumpWidgetWithProviders(
+  WidgetTester tester,
+  AppsService appsService,
+  int categoryId, {
+  SettingsService? settingsService,
+}) async {
   await tester.pumpWidget(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AppsService>.value(value: appsService),
+        if (settingsService != null) ChangeNotifierProvider<SettingsService>.value(value: settingsService),
       ],
       builder: (_, __) => MaterialApp(
         home: Scaffold(body: CategoryPanelPage(categoryId: categoryId)),

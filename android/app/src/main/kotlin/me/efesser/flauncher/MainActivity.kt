@@ -18,15 +18,18 @@
 
 package me.efesser.flauncher
 
+import android.Manifest
 import android.content.Intent
 import android.content.Intent.*
 import android.content.pm.*
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
 import android.os.UserHandle
+import android.util.Log
 import android.provider.Settings
 import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
@@ -40,6 +43,9 @@ import java.io.Serializable
 
 private const val METHOD_CHANNEL = "me.efesser.flauncher/method"
 private const val EVENT_CHANNEL = "me.efesser.flauncher/event"
+private const val WATCH_NEXT_PERMISSION = "android.permission.READ_TV_LISTINGS"
+private const val WATCH_NEXT_PERMISSION_REQUEST = 1001
+private const val WATCH_NEXT_MAX_PROGRAMS = 20
 
 class MainActivity : FlutterActivity() {
     val launcherAppsCallbacks = ArrayList<LauncherApps.Callback>()
@@ -57,6 +63,11 @@ class MainActivity : FlutterActivity() {
                 "isDefaultLauncher" -> result.success(isDefaultLauncher())
                 "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability())
                 "startAmbientMode" -> result.success(startAmbientMode())
+                "hasWatchNextPermission" -> result.success(hasWatchNextPermission())
+                "requestWatchNextPermission" -> requestWatchNextPermission(result)
+                "getWatchNextPrograms" -> result.success(getWatchNextPrograms())
+                "launchWatchNextProgram" -> result.success(launchWatchNextProgram(call.arguments as String))
+                "loadImage" -> result.success(loadImage(call.arguments as String))
                 else -> throw IllegalArgumentException()
             }
         }
@@ -99,6 +110,16 @@ class MainActivity : FlutterActivity() {
                 launcherAppsCallbacks.remove(launcherAppsCallback)
             }
         })
+    }
+
+    private var pendingPermissionResult: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == WATCH_NEXT_PERMISSION_REQUEST) {
+            pendingPermissionResult?.success(hasWatchNextPermission())
+            pendingPermissionResult = null
+        }
     }
 
     override fun onDestroy() {
@@ -205,6 +226,76 @@ class MainActivity : FlutterActivity() {
         true
     } catch (e: Exception) {
         false
+    }
+
+    private fun hasWatchNextPermission() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+        checkSelfPermission(WATCH_NEXT_PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    private fun requestWatchNextPermission(result: MethodChannel.Result) {
+        if (hasWatchNextPermission()) {
+            result.success(true)
+            return
+        }
+        pendingPermissionResult?.success(false)
+        pendingPermissionResult = result
+        requestPermissions(arrayOf(WATCH_NEXT_PERMISSION), WATCH_NEXT_PERMISSION_REQUEST)
+    }
+
+    private fun getWatchNextPrograms(): List<Map<String, Serializable?>> {
+        if (!hasWatchNextPermission()) {
+            return emptyList()
+        }
+        return try {
+            // No projection on purpose: the season/episode columns do not exist on every Android version
+            contentResolver.query(
+                TvContract.WatchNextPrograms.CONTENT_URI,
+                null,
+                null,
+                null,
+                "${TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS} DESC"
+            )?.use { cursor ->
+                fun string(column: String) = cursor.getColumnIndex(column).takeIf { it >= 0 }?.let(cursor::getString)
+                fun long(column: String) = cursor.getColumnIndex(column).takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L
+
+                val programs = ArrayList<Map<String, Serializable?>>()
+                while (cursor.moveToNext() && programs.size < WATCH_NEXT_MAX_PROGRAMS) {
+                    val intentUri = string(TvContract.WatchNextPrograms.COLUMN_INTENT_URI) ?: continue
+                    programs.add(mapOf(
+                        "id" to long(TvContract.WatchNextPrograms._ID),
+                        "packageName" to string(TvContract.WatchNextPrograms.COLUMN_PACKAGE_NAME),
+                        "title" to string(TvContract.WatchNextPrograms.COLUMN_TITLE),
+                        // prefer the landscape thumbnail, fall back to poster art
+                        "imageUri" to (string(TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI)
+                            ?: string(TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI)),
+                        "intentUri" to intentUri,
+                        "playbackPositionMillis" to long(TvContract.WatchNextPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS),
+                        "durationMillis" to long(TvContract.WatchNextPrograms.COLUMN_DURATION_MILLIS),
+                        "season" to string("season_display_number"),
+                        "episode" to string("episode_display_number"),
+                    ))
+                }
+                programs
+            } ?: emptyList()
+        } catch (e: Exception) {
+            Log.w("FLauncher", "Unable to read Watch Next programs", e)
+            emptyList()
+        }
+    }
+
+    private fun launchWatchNextProgram(intentUri: String) = try {
+        val intent = Intent.parseUri(intentUri, URI_INTENT_SCHEME)
+        // the URI comes from another app: never let it target components that are not exported
+        intent.selector = null
+        startActivity(intent)
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun loadImage(uri: String): ByteArray? = try {
+        contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() }
+    } catch (e: Exception) {
+        null
     }
 
     private fun drawableToByteArray(drawable: Drawable): ByteArray? {

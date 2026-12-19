@@ -18,6 +18,7 @@
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_category_dialog.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/category_panel_page.dart';
@@ -64,7 +65,14 @@ class CategoriesPanelPage extends StatelessWidget {
             alignment: 0.5,
             child: ListTile(
               dense: true,
-              title: Text(categories[index].category.name, style: Theme.of(context).textTheme.bodyMedium),
+              title: Text(
+                categories[index].category.name +
+                    (categories[index].category.type == CategoryType.watchNext &&
+                            !context.watch<SettingsService>().watchNextEnabled
+                        ? " (hidden)"
+                        : ""),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

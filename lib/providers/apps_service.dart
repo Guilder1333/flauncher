@@ -51,6 +51,7 @@ class AppsService extends ChangeNotifier {
     if (_database.wasCreated) {
       await _initDefaultCategories();
     }
+    await _ensureWatchNextCategory();
     _fLauncherChannel.addAppsChangedListener((event) async {
       switch (event["action"]) {
         case "PACKAGE_ADDED":
@@ -115,6 +116,14 @@ class AppsService extends ChangeNotifier {
         }
         _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
       });
+
+  /// The Watch Next category is special: it exists exactly once, can be renamed, moved and hidden but not deleted.
+  Future<void> _ensureWatchNextCategory() async {
+    if (_categoriesWithApps.any((item) => item.category.type == CategoryType.watchNext)) {
+      return;
+    }
+    await addCategory("Watch Next", type: CategoryType.watchNext, shouldNotifyListeners: false);
+  }
 
   Future<void> _refreshState({bool shouldNotifyListeners = true}) async {
     await _database.transaction(() async {
@@ -198,13 +207,21 @@ class AppsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addCategory(String categoryName, {bool shouldNotifyListeners = true}) async {
+  Future<void> addCategory(
+    String categoryName, {
+    CategoryType type = CategoryType.row,
+    bool shouldNotifyListeners = true,
+  }) async {
     final orderedCategories = <CategoriesCompanion>[];
     for (int i = 0; i < _categoriesWithApps.length; ++i) {
       final category = _categoriesWithApps[i].category;
       orderedCategories.add(CategoriesCompanion(id: Value(category.id), order: Value(i + 1)));
     }
-    await _database.insertCategory(CategoriesCompanion.insert(name: categoryName, order: 0));
+    await _database.insertCategory(CategoriesCompanion.insert(
+        name: categoryName,
+        type: type == CategoryType.row ? Value.absent() : Value(type),
+        order: 0,
+      ));
     await _database.updateCategories(orderedCategories);
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     if (shouldNotifyListeners) {
@@ -219,6 +236,9 @@ class AppsService extends ChangeNotifier {
   }
 
   Future<void> deleteCategory(Category category) async {
+    if (category.type == CategoryType.watchNext) {
+      return;
+    }
     await _database.deleteCategory(category.id);
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     notifyListeners();

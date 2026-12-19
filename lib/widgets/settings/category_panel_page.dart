@@ -18,6 +18,7 @@
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/add_category_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -50,56 +51,58 @@ class CategoryPanelPage extends StatelessWidget {
                         onPressed: () => _renameCategory(context, category),
                       ),
                     ),
-                    _listTile(
-                      context,
-                      Text("Sort"),
-                      Column(
-                        children: [
-                          SizedBox(height: 4),
-                          DropdownButton<CategorySort>(
-                            value: category.sort,
-                            onChanged: (value) => context.read<AppsService>().setCategorySort(category, value!),
-                            isDense: true,
-                            isExpanded: true,
-                            items: [
-                              DropdownMenuItem(
-                                value: CategorySort.alphabetical,
-                                child: Text("Alphabetical", style: Theme.of(context).textTheme.bodySmall),
-                              ),
-                              DropdownMenuItem(
-                                value: CategorySort.manual,
-                                child: Text("Manual", style: Theme.of(context).textTheme.bodySmall),
-                              ),
-                            ],
-                          ),
-                        ],
+                    if (category.type != CategoryType.watchNext)
+                      _listTile(
+                        context,
+                        Text("Sort"),
+                        Column(
+                          children: [
+                            SizedBox(height: 4),
+                            DropdownButton<CategorySort>(
+                              value: category.sort,
+                              onChanged: (value) => context.read<AppsService>().setCategorySort(category, value!),
+                              isDense: true,
+                              isExpanded: true,
+                              items: [
+                                DropdownMenuItem(
+                                  value: CategorySort.alphabetical,
+                                  child: Text("Alphabetical", style: Theme.of(context).textTheme.bodySmall),
+                                ),
+                                DropdownMenuItem(
+                                  value: CategorySort.manual,
+                                  child: Text("Manual", style: Theme.of(context).textTheme.bodySmall),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    _listTile(
-                      context,
-                      Text("Type"),
-                      Column(
-                        children: [
-                          SizedBox(height: 4),
-                          DropdownButton<CategoryType>(
-                            value: category.type,
-                            onChanged: (value) => context.read<AppsService>().setCategoryType(category, value!),
-                            isDense: true,
-                            isExpanded: true,
-                            items: [
-                              DropdownMenuItem(
-                                value: CategoryType.row,
-                                child: Text("Row", style: Theme.of(context).textTheme.bodySmall),
-                              ),
-                              DropdownMenuItem(
-                                value: CategoryType.grid,
-                                child: Text("Grid", style: Theme.of(context).textTheme.bodySmall),
-                              ),
-                            ],
-                          ),
-                        ],
+                    if (category.type != CategoryType.watchNext)
+                      _listTile(
+                        context,
+                        Text("Type"),
+                        Column(
+                          children: [
+                            SizedBox(height: 4),
+                            DropdownButton<CategoryType>(
+                              value: category.type,
+                              onChanged: (value) => context.read<AppsService>().setCategoryType(category, value!),
+                              isDense: true,
+                              isExpanded: true,
+                              items: [
+                                DropdownMenuItem(
+                                  value: CategoryType.row,
+                                  child: Text("Row", style: Theme.of(context).textTheme.bodySmall),
+                                ),
+                                DropdownMenuItem(
+                                  value: CategoryType.grid,
+                                  child: Text("Grid", style: Theme.of(context).textTheme.bodySmall),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                     if (category.type == CategoryType.grid)
                       _listTile(
                         context,
@@ -125,7 +128,7 @@ class CategoryPanelPage extends StatelessWidget {
                           ],
                         ),
                       ),
-                    if (category.type == CategoryType.row)
+                    if (category.type != CategoryType.grid)
                       _listTile(
                         context,
                         Text("Row height"),
@@ -152,18 +155,28 @@ class CategoryPanelPage extends StatelessWidget {
                     Divider(),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red[400]),
-                        child: Text("Delete"),
-                        onPressed: () async {
-                          await context.read<AppsService>().deleteCategory(category);
-                          Navigator.of(context).pop();
-                        },
-                      ),
+                      child: category.type == CategoryType.watchNext
+                          ? _hideShowButton(context)
+                          : ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: Colors.red[400]),
+                              child: Text("Delete"),
+                              onPressed: () async {
+                                await context.read<AppsService>().deleteCategory(category);
+                                Navigator.of(context).pop();
+                              },
+                            ),
                     )
                   ],
                 )
               : Container(),
+        ),
+      );
+
+  Widget _hideShowButton(BuildContext context) => Selector<SettingsService, bool>(
+        selector: (_, settingsService) => settingsService.watchNextEnabled,
+        builder: (_, enabled, __) => ElevatedButton(
+          child: Text(enabled ? "Hide" : "Show"),
+          onPressed: () => context.read<SettingsService>().setWatchNextEnabled(!enabled),
         ),
       );
 

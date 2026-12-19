@@ -89,6 +89,7 @@ enum CategorySort {
 enum CategoryType {
   row,
   grid,
+  watchNext,
 }
 
 @DriftDatabase(tables: [Apps, Categories, AppsCategories])
