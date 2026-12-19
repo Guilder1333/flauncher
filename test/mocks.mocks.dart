@@ -705,13 +705,17 @@ class MockAppsService extends _i1.Mock implements _i15.AppsService {
   @override
   _i10.Future<void> addCategory(
     String? categoryName, {
+    _i7.CategoryType? type = _i7.CategoryType.row,
     bool? shouldNotifyListeners = true,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #addCategory,
           [categoryName],
-          {#shouldNotifyListeners: shouldNotifyListeners},
+          {
+            #type: type,
+            #shouldNotifyListeners: shouldNotifyListeners,
+          },
         ),
         returnValue: _i10.Future<void>.value(),
         returnValueForMissingStub: _i10.Future<void>.value(),

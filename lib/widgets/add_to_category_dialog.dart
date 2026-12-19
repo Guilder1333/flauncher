@@ -29,7 +29,9 @@ class AddToCategoryDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Selector<AppsService, List<Category>>(
         selector: (_, appsService) => appsService.categoriesWithApps
-            .where((element) => !element.applications.any((app) => app.packageName == application.packageName))
+            .where((element) =>
+                element.category.type != CategoryType.watchNext &&
+                !element.applications.any((app) => app.packageName == application.packageName))
             .map((categoryWithApps) => categoryWithApps.category)
             .toList(),
         builder: (context, categories, _) => SimpleDialog(

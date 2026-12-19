@@ -28,7 +28,6 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/time_widget.dart';
 import 'package:flauncher/widgets/watch_next_row.dart';
-import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -48,17 +47,7 @@ class FLauncher extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Consumer<AppsService>(
                   builder: (context, appsService, _) => appsService.initialized
-                      ? SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              Selector<SettingsService, bool>(
-                                selector: (_, settings) => settings.watchNextEnabled,
-                                builder: (_, enabled, __) => enabled ? WatchNextRow() : SizedBox.shrink(),
-                              ),
-                              _categories(appsService.categoriesWithApps),
-                            ],
-                          ),
-                        )
+                      ? SingleChildScrollView(child: _categories(appsService.categoriesWithApps))
                       : _emptyState(context),
                 ),
               ),
@@ -77,6 +66,11 @@ class FLauncher extends StatelessWidget {
                     key: Key(categoryWithApps.category.id.toString()),
                     category: categoryWithApps.category,
                     applications: categoryWithApps.applications),
+              );
+            case CategoryType.watchNext:
+              return WatchNextRow(
+                key: Key(categoryWithApps.category.id.toString()),
+                category: categoryWithApps.category,
               );
             case CategoryType.grid:
               return Padding(

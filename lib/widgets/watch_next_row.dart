@@ -18,18 +18,22 @@
 
 import 'dart:typed_data';
 
+import 'package:flauncher/database.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/watch_next_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-const _cardHeight = 110.0;
-
 class WatchNextRow extends StatelessWidget {
+  final Category category;
+
+  WatchNextRow({Key? key, required this.category}) : super(key: key);
+
   @override
-  Widget build(BuildContext context) => Consumer<WatchNextService>(
-        builder: (context, service, _) {
-          if (service.permissionGranted && service.programs.isEmpty) {
+  Widget build(BuildContext context) => Consumer2<WatchNextService, SettingsService>(
+        builder: (context, service, settings, _) {
+          if (!settings.watchNextEnabled || (service.permissionGranted && service.programs.isEmpty)) {
             return SizedBox.shrink();
           }
           return Padding(
@@ -39,14 +43,14 @@ class WatchNextRow extends StatelessWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.only(left: 16, bottom: 8),
-                  child: Text("Watch Next",
+                  child: Text(category.name,
                       style: Theme.of(context)
                           .textTheme
                           .titleLarge!
                           .copyWith(shadows: [Shadow(color: Colors.black54, offset: Offset(1, 1), blurRadius: 8)])),
                 ),
                 SizedBox(
-                  height: _cardHeight + 16,
+                  height: category.rowHeight.toDouble(),
                   child: service.permissionGranted ? _programs(service) : _permissionCard(context, service),
                 ),
               ],
@@ -64,7 +68,7 @@ class WatchNextRow extends StatelessWidget {
           alignment: 0.1,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
-            child: _ProgramCard(service.programs[index]),
+            child: _ProgramCard(service.programs[index], autofocus: index == 0),
           ),
         ),
       );
@@ -82,6 +86,7 @@ class WatchNextRow extends StatelessWidget {
                 child: Card(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
+                    autofocus: true,
                     onTap: service.requestPermission,
                     child: Padding(
                       padding: EdgeInsets.all(8),
@@ -98,8 +103,9 @@ class WatchNextRow extends StatelessWidget {
 
 class _ProgramCard extends StatefulWidget {
   final WatchNextProgram program;
+  final bool autofocus;
 
-  _ProgramCard(this.program);
+  _ProgramCard(this.program, {this.autofocus = false});
 
   @override
   State<_ProgramCard> createState() => _ProgramCardState();
@@ -123,6 +129,7 @@ class _ProgramCardState extends State<_ProgramCard> {
             borderRadius: BorderRadius.circular(8),
           ),
           child: InkWell(
+            autofocus: widget.autofocus,
             onFocusChange: (focused) => setState(() => _focused = focused),
             onTap: () => context.read<WatchNextService>().launchProgram(widget.program),
             child: Stack(

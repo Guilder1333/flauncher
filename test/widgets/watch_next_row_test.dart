@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/database.dart';
+import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/watch_next_service.dart';
 import 'package:flauncher/widgets/watch_next_row.dart';
 import 'package:flutter/material.dart';
@@ -23,13 +25,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 
+import '../mocks.dart';
 import '../mocks.mocks.dart';
 
-Future<void> _pump(WidgetTester tester, MockFLauncherChannel channel) async {
+Future<void> _pump(WidgetTester tester, MockFLauncherChannel channel, {bool enabled = true}) async {
+  final settingsService = MockSettingsService();
+  when(settingsService.watchNextEnabled).thenReturn(enabled);
   await tester.pumpWidget(
-    ChangeNotifierProvider(
-      create: (_) => WatchNextService(channel),
-      child: MaterialApp(home: Scaffold(body: WatchNextRow())),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => WatchNextService(channel)),
+        ChangeNotifierProvider<SettingsService>.value(value: settingsService),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: WatchNextRow(category: fakeCategory(name: "Continue", type: CategoryType.watchNext)),
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -48,6 +60,19 @@ void main() {
     verify(channel.requestWatchNextPermission());
   });
 
+  testWidgets("WatchNextRow is hidden when disabled in settings", (tester) async {
+    final channel = MockFLauncherChannel();
+    when(channel.hasWatchNextPermission()).thenAnswer((_) async => true);
+    when(channel.getWatchNextPrograms()).thenAnswer((_) async => [
+          {"id": 1, "packageName": "a", "title": "Some show", "intentUri": "intent://play"}
+        ]);
+
+    await _pump(tester, channel, enabled: false);
+
+    expect(find.text("Continue"), findsNothing);
+    expect(find.text("Some show"), findsNothing);
+  });
+
   testWidgets("WatchNextRow is hidden when there are no programs", (tester) async {
     final channel = MockFLauncherChannel();
     when(channel.hasWatchNextPermission()).thenAnswer((_) async => true);
@@ -55,7 +80,7 @@ void main() {
 
     await _pump(tester, channel);
 
-    expect(find.text("Watch Next"), findsNothing);
+    expect(find.text("Continue"), findsNothing);
   });
 
   testWidgets("WatchNextRow shows programs and launches the selected one", (tester) async {
@@ -75,7 +100,7 @@ void main() {
     when(channel.launchWatchNextProgram("intent://play")).thenAnswer((_) async => true);
 
     await _pump(tester, channel);
-    expect(find.text("Watch Next"), findsOneWidget);
+    expect(find.text("Continue"), findsOneWidget);
     expect(find.text("Some show"), findsOneWidget);
     expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.3);
 

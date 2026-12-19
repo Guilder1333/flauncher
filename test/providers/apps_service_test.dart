@@ -367,6 +367,37 @@ void main() {
     verify(database.listCategoriesWithVisibleApps());
   });
 
+  test("deleteCategory does not delete the Watch Next category", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final watchNextCategory = fakeCategory(name: "Watch Next", type: CategoryType.watchNext);
+    final appsService = await _buildInitialisedAppsService(
+      channel,
+      database,
+      [CategoryWithApps(watchNextCategory, [])],
+    );
+
+    await appsService.deleteCategory(watchNextCategory);
+
+    verifyNever(database.deleteCategory(any));
+  });
+
+  test("Watch Next category is created when it does not exist", () async {
+    final database = await _initAppsServiceWithoutClearing([CategoryWithApps(fakeCategory(name: "Applications"), [])]);
+
+    verify(database.insertCategory(
+      CategoriesCompanion.insert(name: "Watch Next", type: Value(CategoryType.watchNext), order: 0),
+    ));
+  });
+
+  test("Watch Next category is not created twice", () async {
+    final database = await _initAppsServiceWithoutClearing(
+      [CategoryWithApps(fakeCategory(name: "Watch Next", type: CategoryType.watchNext), [])],
+    );
+
+    verifyNever(database.insertCategory(any));
+  });
+
   test("moveCategory changes categories order", () async {
     final channel = MockFLauncherChannel();
     final database = MockFLauncherDatabase();
@@ -476,4 +507,17 @@ Future<AppsService> _buildInitialisedAppsService(
   clearInteractions(channel);
   clearInteractions(database);
   return appsService;
+}
+
+Future<MockFLauncherDatabase> _initAppsServiceWithoutClearing(List<CategoryWithApps> categoriesWithApps) async {
+  final channel = MockFLauncherChannel();
+  final database = MockFLauncherDatabase();
+  when(channel.getApplications()).thenAnswer((_) => Future.value([]));
+  when(database.listApplications()).thenAnswer((_) => Future.value([]));
+  when(database.listCategoriesWithVisibleApps()).thenAnswer((_) => Future.value(categoriesWithApps));
+  when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
+  when(database.wasCreated).thenReturn(false);
+  AppsService(channel, database);
+  await untilCalled(channel.addAppsChangedListener(any));
+  return database;
 }
