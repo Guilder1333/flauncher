@@ -119,4 +119,66 @@ void main() {
     await tester.pump();
     expect(rows[1].hasPrimaryFocus, isTrue);
   });
+
+  testWidgets("every row keeps its position when moving between rows and the top bar", (tester) async {
+    final cards = List.generate(2, (row) => List.generate(4, (i) => FocusNode(debugLabel: "card $row-$i")));
+    addTearDown(() => cards.expand((c) => c).forEach((n) => n.dispose()));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: FocusScope(
+          child: FocusTraversalGroup(
+            policy: RowByRowTraversalPolicy(),
+            child: Column(
+              children: [
+                Focus(
+                  debugLabel: topBarFocusLabel,
+                  canRequestFocus: false,
+                  child: Focus(focusNode: topBar, child: SizedBox(height: 50, width: 50)),
+                ),
+                for (final row in cards)
+                  SizedBox(
+                    height: 100,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: row.map((n) => Focus(focusNode: n, child: SizedBox(width: 100, height: 100))).toList(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final policy = FocusTraversalGroup.of(tester.element(find.byType(Column).first));
+    Future<void> go(FocusNode from, TraversalDirection d) async {
+      policy.inDirection(from, d);
+      await tester.pump();
+    }
+
+    cards[0][0].requestFocus();
+    await tester.pump();
+    await go(cards[0][0], TraversalDirection.right);
+    await go(cards[0][1], TraversalDirection.right);
+    expect(cards[0][2].hasPrimaryFocus, isTrue);
+    await go(cards[0][2], TraversalDirection.down);
+    final entered = cards[1].firstWhere((n) => n.hasPrimaryFocus); // first visit: whatever the policy picks
+    await go(entered, TraversalDirection.left);
+    await go(cards[1].firstWhere((n) => n.hasPrimaryFocus), TraversalDirection.left);
+    await go(cards[1].firstWhere((n) => n.hasPrimaryFocus), TraversalDirection.left);
+    await go(cards[1].firstWhere((n) => n.hasPrimaryFocus), TraversalDirection.left);
+    expect(cards[1][0].hasPrimaryFocus, isTrue);
+    await go(cards[1][0], TraversalDirection.right);
+    expect(cards[1][1].hasPrimaryFocus, isTrue);
+    await go(cards[1][1], TraversalDirection.up);
+    expect(cards[0][2].hasPrimaryFocus, isTrue); // the first row kept its position
+    await go(cards[0][2], TraversalDirection.down);
+    expect(cards[1][1].hasPrimaryFocus, isTrue); // and so did the second one
+
+    await go(cards[1][1], TraversalDirection.up);
+    await go(cards[0][2], TraversalDirection.up);
+    expect(topBar.hasPrimaryFocus, isTrue);
+    await go(topBar, TraversalDirection.down);
+    expect(cards[0][2].hasPrimaryFocus, isTrue); // back to where it was
+  });
 }
