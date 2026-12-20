@@ -29,6 +29,7 @@ import android.graphics.drawable.Drawable
 import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.os.UserHandle
 import android.util.Log
 import android.provider.Settings
@@ -121,11 +122,21 @@ class MainActivity : FlutterActivity() {
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var permissionRequestedAt = 0L
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == WATCH_NEXT_PERMISSION_REQUEST) {
-            pendingPermissionResult?.success(hasWatchNextPermission())
+            val granted = hasWatchNextPermission()
+            // Denied and no dialog was (or can be) shown: the system will not ask again, or the firmware suppresses the
+            // dialog. Nobody answers a dialog in under half a second. The only way left is the permissions of the app
+            // in the system settings.
+            val answeredInstantly = SystemClock.elapsedRealtime() - permissionRequestedAt < 500
+            if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                (answeredInstantly || !shouldShowRequestPermissionRationale(WATCH_NEXT_PERMISSION))) {
+                openAppDetailsSettings()
+            }
+            pendingPermissionResult?.success(granted)
             pendingPermissionResult = null
         }
     }
@@ -268,6 +279,13 @@ class MainActivity : FlutterActivity() {
         false
     }
 
+    private fun openAppDetailsSettings() = try {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                .addFlags(FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        // no settings screen to show
+    }
+
     private fun hasWatchNextPermission() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
         checkSelfPermission(WATCH_NEXT_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
@@ -278,6 +296,7 @@ class MainActivity : FlutterActivity() {
         }
         pendingPermissionResult?.success(false)
         pendingPermissionResult = result
+        permissionRequestedAt = SystemClock.elapsedRealtime()
         requestPermissions(arrayOf(WATCH_NEXT_PERMISSION), WATCH_NEXT_PERMISSION_REQUEST)
     }
 
