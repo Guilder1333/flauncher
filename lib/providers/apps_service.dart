@@ -24,6 +24,16 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flutter/foundation.dart' hide Category;
 
+class PairedBluetoothDevice {
+  final String name;
+  final String address;
+
+  /// "audio", "input" or "other"
+  final String type;
+
+  PairedBluetoothDevice({required this.name, required this.address, required this.type});
+}
+
 class AppsService extends ChangeNotifier {
   final FLauncherChannel _fLauncherChannel;
   final FLauncherDatabase _database;
@@ -223,6 +233,15 @@ class AppsService extends ChangeNotifier {
   Future<void> uninstallApp(App app) => _fLauncherChannel.uninstallApp(app.packageName);
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
+
+  Future<List<PairedBluetoothDevice>?> getPairedBluetoothDevices() async =>
+      (await _fLauncherChannel.getPairedBluetoothDevices())
+          ?.map((device) => PairedBluetoothDevice(
+                name: device["name"] as String,
+                address: device["address"] as String,
+                type: device["type"] as String,
+              ))
+          .toList();
 
   Future<void> openBluetoothSettings() => _fLauncherChannel.openBluetoothSettings();
 

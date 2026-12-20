@@ -22,6 +22,8 @@ import android.Manifest
 import android.content.Intent
 import android.content.Intent.*
 import android.content.pm.*
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.BitmapFactory
@@ -57,6 +59,21 @@ class MainActivity : FlutterActivity() {
     // Rendering and encoding app images is slow: keep it off the platform thread
     private val imageExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
+    /** Paired Bluetooth devices, or null when they cannot be read (no adapter, or no permission on Android 12+). */
+    private fun getPairedBluetoothDevices(): List<Map<String, String>>? = try {
+        val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        adapter?.bondedDevices?.map { device ->
+            val type = when (device.bluetoothClass?.majorDeviceClass) {
+                BluetoothClass.Device.Major.AUDIO_VIDEO -> "audio"
+                BluetoothClass.Device.Major.PERIPHERAL -> "input"
+                else -> "other"
+            }
+            mapOf("name" to (device.name ?: device.address), "address" to device.address, "type" to type)
+        }?.sortedBy { it["name"]!!.lowercase() }
+    } catch (e: SecurityException) {
+        null
+    }
+
     // Not every Android TV handles the standard Bluetooth action: fall back to the TV pairing screen, then to settings.
     private fun openBluetoothSettings(): Boolean {
         val candidates = listOf(
@@ -84,6 +101,7 @@ class MainActivity : FlutterActivity() {
                 "applicationExists" -> result.success(applicationExists(call.arguments as String))
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
+                "getPairedBluetoothDevices" -> result.success(getPairedBluetoothDevices())
                 "openBluetoothSettings" -> result.success(openBluetoothSettings())
                 "openAppInfo" -> result.success(openAppInfo(call.arguments as String))
                 "uninstallApp" -> result.success(uninstallApp(call.arguments as String))

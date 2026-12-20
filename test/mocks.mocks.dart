@@ -358,6 +358,14 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
   @override
+  _i11.Future<List<dynamic>?> getPairedBluetoothDevices() => (super.noSuchMethod(
+        Invocation.method(
+          #getPairedBluetoothDevices,
+          [],
+        ),
+        returnValue: _i11.Future<List<dynamic>?>.value(),
+      ) as _i11.Future<List<dynamic>?>);
+  @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(
           #openBluetoothSettings,
@@ -682,6 +690,14 @@ class MockAppsService extends _i1.Mock implements _i16.AppsService {
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
+  @override
+  _i11.Future<List<_i16.PairedBluetoothDevice>?> getPairedBluetoothDevices() => (super.noSuchMethod(
+        Invocation.method(
+          #getPairedBluetoothDevices,
+          [],
+        ),
+        returnValue: _i11.Future<List<_i16.PairedBluetoothDevice>?>.value(),
+      ) as _i11.Future<List<_i16.PairedBluetoothDevice>?>);
   @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(

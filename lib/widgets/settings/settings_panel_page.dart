@@ -20,6 +20,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
+import 'package:flauncher/widgets/settings/bluetooth_panel_page.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
 import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
@@ -89,7 +90,7 @@ class SettingsPanelPage extends StatelessWidget {
                     Text("Bluetooth devices", style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
-                onPressed: () => context.read<AppsService>().openBluetoothSettings(),
+                onPressed: () => Navigator.of(context).pushNamed(BluetoothPanelPage.routeName),
               ),
               Divider(),
               SwitchListTile(

@@ -292,6 +292,30 @@ void main() {
     verify(channel.uninstallApp(app.packageName));
   });
 
+  test("getPairedBluetoothDevices maps the channel result", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+    when(channel.getPairedBluetoothDevices()).thenAnswer((_) async => [
+          {"name": "Remote", "address": "00:11", "type": "input"}
+        ]);
+
+    final devices = await appsService.getPairedBluetoothDevices();
+
+    expect(devices!.single.name, "Remote");
+    expect(devices.single.address, "00:11");
+    expect(devices.single.type, "input");
+  });
+
+  test("getPairedBluetoothDevices is null when the channel cannot read them", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+    when(channel.getPairedBluetoothDevices()).thenAnswer((_) async => null);
+
+    expect(await appsService.getPairedBluetoothDevices(), equals(null));
+  });
+
   test("openBluetoothSettings calls channel", () async {
     final channel = MockFLauncherChannel();
     final database = MockFLauncherDatabase();
