@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
@@ -31,23 +33,15 @@ void main() {
       final channel = MockFLauncherChannel();
       final database = MockFLauncherDatabase();
       when(channel.getApplications()).thenAnswer((_) => Future.value([
-            {
-              'packageName': 'me.efesser.flauncher',
-              'name': 'FLauncher',
-              'version': null,
-              'banner': null,
-              'icon': null,
-              'sideloaded': false
-            },
-            {
-              'packageName': 'me.efesser.flauncher.2',
-              'name': 'FLauncher 2',
-              'version': '2.0.0',
-              'banner': null,
-              'icon': null,
-              'sideloaded': true
-            }
+            {'packageName': 'me.efesser.flauncher', 'name': 'FLauncher', 'version': null, 'sideloaded': false},
+            {'packageName': 'me.efesser.flauncher.2', 'name': 'FLauncher 2', 'version': '2.0.0', 'sideloaded': true}
           ]));
+      when(channel.getApplicationImages(["me.efesser.flauncher", "me.efesser.flauncher.2"]))
+          .thenAnswer((_) => Future.value({
+                "me.efesser.flauncher": {"banner": null, "icon": null},
+                "me.efesser.flauncher.2": {"banner": null, "icon": null},
+              }));
+      when(database.listApplicationSummaries()).thenAnswer((_) => Future.value([]));
       when(database.listApplications()).thenAnswer((_) => Future.value([
             fakeApp(
               packageName: "me.efesser.flauncher",
@@ -79,7 +73,9 @@ void main() {
       await untilCalled(channel.addAppsChangedListener(any));
 
       verifyInOrder([
+        database.listCategoriesWithVisibleApps(),
         database.listApplications(),
+        database.listApplicationSummaries(),
         database.persistApps([
           AppsCompanion.insert(
             packageName: "me.efesser.flauncher",
@@ -98,7 +94,6 @@ void main() {
             sideloaded: Value(true),
           ),
         ]),
-        database.deleteApps([]),
         database.listCategoriesWithVisibleApps(),
         database.listApplications(),
         database.insertCategory(
@@ -137,18 +132,38 @@ void main() {
               'packageName': 'me.efesser.flauncher',
               'name': 'FLauncher',
               'version': '2.0.0',
-              'banner': null,
-              'icon': null,
               'sideloaded': false,
             },
             {
               'packageName': 'me.efesser.flauncher.2',
               'name': 'FLauncher 2',
               'version': '1.0.0',
-              'banner': null,
-              'icon': null,
+              'sideloaded': false,
+            },
+            {
+              'packageName': 'renamed.app',
+              'name': 'New name',
+              'version': '1.0.0',
+              'sideloaded': false,
+            },
+            {
+              'packageName': 'unchanged.app',
+              'name': 'Unchanged',
+              'version': '1.0.0',
               'sideloaded': false,
             }
+          ]));
+      when(channel.getApplicationImages(["me.efesser.flauncher", "me.efesser.flauncher.2"]))
+          .thenAnswer((_) => Future.value({
+                "me.efesser.flauncher": {"banner": null, "icon": null},
+                "me.efesser.flauncher.2": {"banner": null, "icon": null},
+              }));
+      when(database.listApplicationSummaries()).thenAnswer((_) => Future.value([
+            AppSummary("me.efesser.flauncher", "FLauncher", "1.0.0", false),
+            AppSummary("uninstalled.app", "Uninstalled Application", "1.0.0", false),
+            AppSummary("not.uninstalled.app", "Not Uninstalled Application", "1.0.0", false),
+            AppSummary("renamed.app", "Old name", "1.0.0", false),
+            AppSummary("unchanged.app", "Unchanged", "1.0.0", false),
           ]));
       when(channel.applicationExists("uninstalled.app")).thenAnswer((_) => Future.value(false));
       when(channel.applicationExists("not.uninstalled.app")).thenAnswer((_) => Future.value(true));
@@ -164,7 +179,7 @@ void main() {
       await untilCalled(channel.addAppsChangedListener(any));
 
       verifyInOrder([
-        database.listApplications(),
+        database.listApplicationSummaries(),
         database.persistApps([
           AppsCompanion.insert(
             packageName: "me.efesser.flauncher",
@@ -181,12 +196,68 @@ void main() {
             banner: Value(null),
             icon: Value(null),
             sideloaded: Value(false),
-          )
+          ),
+          // renamed only: the stored images are left untouched
+          AppsCompanion(
+            packageName: Value("renamed.app"),
+            name: Value("New name"),
+            version: Value("1.0.0"),
+            sideloaded: Value(false),
+          ),
         ]),
         database.deleteApps(["uninstalled.app"]),
         database.listCategoriesWithVisibleApps(),
         database.listApplications(),
       ]);
+      verifyNever(channel.getApplicationImages(["me.efesser.flauncher", "me.efesser.flauncher.2", "renamed.app"]));
+      verifyNever(channel.getApplicationImages(argThat(contains("unchanged.app"))));
+    });
+
+    test("with nothing changed since the last run, nothing is fetched nor written", () async {
+      final channel = MockFLauncherChannel();
+      final database = MockFLauncherDatabase();
+      when(channel.getApplications()).thenAnswer((_) => Future.value([
+            {'packageName': 'app', 'name': 'App', 'version': '1.0.0', 'sideloaded': false},
+          ]));
+      when(database.listApplicationSummaries())
+          .thenAnswer((_) => Future.value([AppSummary("app", "App", "1.0.0", false)]));
+      when(database.listApplications()).thenAnswer((_) => Future.value([fakeApp(packageName: "app")]));
+      when(database.listCategoriesWithVisibleApps())
+          .thenAnswer((_) => Future.value([CategoryWithApps(fakeCategory(type: CategoryType.watchNext), [])]));
+      when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
+      when(database.wasCreated).thenReturn(false);
+      final appsService = AppsService(channel, database);
+      await untilCalled(channel.addAppsChangedListener(any));
+
+      verifyNever(channel.getApplicationImages(any));
+      verifyNever(database.persistApps(any));
+      verifyNever(database.deleteApps(any));
+      // the database is read once, not once more after the refresh
+      verify(database.listCategoriesWithVisibleApps()).called(1);
+      verify(database.listApplications()).called(1);
+      expect(appsService.initialized, isTrue);
+    });
+
+    test("with known apps, they are available before the system has been checked", () async {
+      final channel = MockFLauncherChannel();
+      final database = MockFLauncherDatabase();
+      final systemApps = Completer<List<Map<String, dynamic>>>();
+      final category = fakeCategory(name: "Cached");
+      when(channel.getApplications()).thenAnswer((_) => systemApps.future);
+      when(database.listApplicationSummaries()).thenAnswer((_) => Future.value([]));
+      when(database.listApplications()).thenAnswer((_) => Future.value([fakeApp(packageName: "app")]));
+      when(database.listCategoriesWithVisibleApps()).thenAnswer((_) => Future.value([
+            CategoryWithApps(category, [fakeApp(packageName: "app")])
+          ]));
+      when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
+      when(database.wasCreated).thenReturn(false);
+      final appsService = AppsService(channel, database);
+      await untilCalled(channel.getApplications());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(appsService.initialized, isTrue);
+      expect(appsService.categoriesWithApps.single.category.name, "Cached");
+      systemApps.complete([]);
     });
   });
 
@@ -421,6 +492,35 @@ void main() {
     verify(database.listCategoriesWithVisibleApps());
   });
 
+  test("refreshApplicationImages renders the images of every app again", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final application = fakeApp(packageName: "app", name: "App", version: "1.0.0", sideloaded: true);
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+    when(database.listApplications()).thenAnswer((_) => Future.value([application]));
+    await appsService.hideApplication(application);
+    when(channel.getApplicationImages(["app"])).thenAnswer((_) => Future.value({
+          "app": {
+            "banner": Uint8List.fromList([1]),
+            "icon": null
+          }
+        }));
+    clearInteractions(database);
+
+    await appsService.refreshApplicationImages();
+
+    final persisted = verify(database.persistApps(captureAny)).captured.single as List<AppsCompanion>;
+    expect(persisted.length, 1);
+    expect(persisted[0].packageName.value, "app");
+    expect(persisted[0].name.value, "App");
+    expect(persisted[0].version.value, "1.0.0");
+    expect(persisted[0].sideloaded.value, true);
+    expect(persisted[0].banner.value, [1]);
+    expect(persisted[0].icon.value, null);
+    expect(persisted[0].hidden.present, false);
+    verify(database.listCategoriesWithVisibleApps());
+  });
+
   test("hideApplication hides application", () async {
     final database = MockFLauncherDatabase();
     final application = fakeApp();
@@ -498,6 +598,7 @@ Future<AppsService> _buildInitialisedAppsService(
   List<CategoryWithApps> categoriesWithApps,
 ) async {
   when(channel.getApplications()).thenAnswer((_) => Future.value([]));
+  when(database.listApplicationSummaries()).thenAnswer((_) => Future.value([]));
   when(database.listApplications()).thenAnswer((_) => Future.value([]));
   when(database.listCategoriesWithVisibleApps()).thenAnswer((_) => Future.value(categoriesWithApps));
   when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
@@ -513,6 +614,7 @@ Future<MockFLauncherDatabase> _initAppsServiceWithoutClearing(List<CategoryWithA
   final channel = MockFLauncherChannel();
   final database = MockFLauncherDatabase();
   when(channel.getApplications()).thenAnswer((_) => Future.value([]));
+  when(database.listApplicationSummaries()).thenAnswer((_) => Future.value([]));
   when(database.listApplications()).thenAnswer((_) => Future.value([]));
   when(database.listCategoriesWithVisibleApps()).thenAnswer((_) => Future.value(categoriesWithApps));
   when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());

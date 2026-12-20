@@ -26,6 +26,10 @@ class FLauncherChannel {
 
   Future<List<dynamic>> getApplications() async => (await _methodChannel.invokeListMethod('getApplications'))!;
 
+  /// Banner and icon of the given packages: { packageName: { "banner": bytes?, "icon": bytes? } }
+  Future<Map<String, dynamic>> getApplicationImages(List<String> packageNames) async =>
+      (await _methodChannel.invokeMapMethod<String, dynamic>('getApplicationImages', packageNames))!;
+
   Future<bool> applicationExists(String packageName) async =>
       await _methodChannel.invokeMethod('applicationExists', packageName);
 

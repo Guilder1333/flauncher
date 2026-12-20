@@ -40,6 +40,31 @@ void main() {
     binding.platformDispatcher.textScaleFactorTestValue = 0.8;
   });
 
+  testWidgets("Refresh button renders the application images again", (tester) async {
+    final appsService = MockAppsService();
+    when(appsService.applications).thenReturn([]);
+    when(appsService.refreshApplicationImages()).thenAnswer((_) async {});
+
+    await _pumpWidgetWithProviders(tester, appsService);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pumpAndSettle();
+
+    verify(appsService.refreshApplicationImages());
+    expect(find.text("Application images refreshed"), findsOneWidget);
+  });
+
+  testWidgets("Refresh button shows a message on failure", (tester) async {
+    final appsService = MockAppsService();
+    when(appsService.applications).thenReturn([]);
+    when(appsService.refreshApplicationImages()).thenThrow(Exception("failed"));
+
+    await _pumpWidgetWithProviders(tester, appsService);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Unable to refresh application images"), findsOneWidget);
+  });
+
   testWidgets("TV Applications shows TV apps", (tester) async {
     final appsService = MockAppsService();
     when(appsService.applications).thenReturn([
@@ -155,7 +180,7 @@ Future<void> _pumpWidgetWithProviders(WidgetTester tester, AppsService appsServi
       providers: [
         ChangeNotifierProvider<AppsService>.value(value: appsService),
       ],
-      builder: (_, __) => MaterialApp(home: ApplicationsPanelPage()),
+      builder: (_, __) => MaterialApp(home: Scaffold(body: ApplicationsPanelPage())),
     ),
   );
   await tester.pumpAndSettle();

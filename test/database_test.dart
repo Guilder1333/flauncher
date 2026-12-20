@@ -44,6 +44,32 @@ void main() {
     expect(apps[0].icon, null);
   });
 
+  test("listApplicationSummaries", () async {
+    await database.customInsert("INSERT INTO apps(package_name, name, version, banner, icon, sideloaded)"
+        " VALUES('me.efesser.flauncher', 'FLauncher', '1.0.0', x'0102', x'0304', true);");
+
+    final summaries = await database.listApplicationSummaries();
+
+    expect(summaries.length, 1);
+    expect(summaries[0].packageName, "me.efesser.flauncher");
+    expect(summaries[0].name, "FLauncher");
+    expect(summaries[0].version, "1.0.0");
+    expect(summaries[0].sideloaded, true);
+  });
+
+  test("persistApps without images keeps the stored ones", () async {
+    await database.customInsert("INSERT INTO apps(package_name, name, version, banner, icon)"
+        " VALUES('me.efesser.flauncher', 'FLauncher', '1.0.0', x'0102', x'0304');");
+    await database.persistApps([
+      AppsCompanion(packageName: Value("me.efesser.flauncher"), name: Value("Renamed"), version: Value("1.0.0")),
+    ]);
+
+    final app = await database.customSelect("SELECT * FROM apps;").getSingle();
+    expect(app.read<String>("name"), "Renamed");
+    expect(app.read<Uint8List?>("banner"), Uint8List.fromList([1, 2]));
+    expect(app.read<Uint8List?>("icon"), Uint8List.fromList([3, 4]));
+  });
+
   test("persistApps", () async {
     await database.customInsert("INSERT INTO apps(package_name, name, version, banner, icon)"
         " VALUES('me.efesser.flauncher', 'FLauncher', '1.0.0', null, null);");

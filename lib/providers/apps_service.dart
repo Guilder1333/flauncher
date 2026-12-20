@@ -22,9 +22,7 @@ import 'dart:collection';
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' hide Category;
-import 'package:flutter/material.dart';
 
 class AppsService extends ChangeNotifier {
   final FLauncherChannel _fLauncherChannel;
@@ -47,6 +45,12 @@ class AppsService extends ChangeNotifier {
   }
 
   Future<void> _init() async {
+    // Show what was known at the last run right away, the system is checked for changes afterwards
+    await _loadState();
+    if (!_database.wasCreated && _categoriesWithApps.isNotEmpty) {
+      _initialized = true;
+      notifyListeners();
+    }
     await _refreshState(shouldNotifyListeners: false);
     if (_database.wasCreated) {
       await _initDefaultCategories();
@@ -73,15 +77,20 @@ class AppsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  AppsCompanion _buildAppCompanion(dynamic data) => AppsCompanion(
+  /// [images] overrides the images of [data], when null the images of [data] are used if present. Without any images,
+  /// the stored ones are left untouched.
+  AppsCompanion _buildAppCompanion(dynamic data, {Map<dynamic, dynamic>? images}) => AppsCompanion(
         packageName: Value(data["packageName"]),
         name: Value(data["name"]),
         version: Value(data["version"] ?? "(unknown)"),
-        banner: Value(data["banner"]),
-        icon: Value(data["icon"]),
+        banner: _imageValue(images ?? data, "banner"),
+        icon: _imageValue(images ?? data, "icon"),
         hidden: Value.absent(),
         sideloaded: Value(data["sideloaded"]),
       );
+
+  Value<Uint8List?> _imageValue(Map<dynamic, dynamic> source, String key) =>
+      source.containsKey(key) ? Value(source[key]) : Value.absent();
 
   Future<void> _initDefaultCategories() => _database.transaction(() async {
         final tvApplications = _applications.where((element) => element.sideloaded == false);
@@ -125,13 +134,41 @@ class AppsService extends ChangeNotifier {
     await addCategory("Watch Next", type: CategoryType.watchNext, shouldNotifyListeners: false);
   }
 
-  Future<void> _refreshState({bool shouldNotifyListeners = true}) async {
-    await _database.transaction(() async {
-      final appsFromSystem = (await _fLauncherChannel.getApplications()).map(_buildAppCompanion).toList();
+  Future<void> _loadState() async {
+    _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
+    _applications = await _database.listApplications();
+  }
 
-      final appsRemovedFromSystem = (await _database.listApplications())
-          .where((app) => !appsFromSystem.any((systemApp) => systemApp.packageName.value == app.packageName))
-          .map((app) => app.packageName)
+  /// Synchronises the database with the installed apps. Only the apps that are new or whose version changed have
+  /// their images fetched and written, rendering them is by far the most expensive part of the startup.
+  /// Returns whether the database changed.
+  Future<bool> _refreshState({bool shouldNotifyListeners = true}) async {
+    var changed = false;
+    await _database.transaction(() async {
+      final appsFromSystem = await _fLauncherChannel.getApplications();
+      final knownApps = {for (final app in await _database.listApplicationSummaries()) app.packageName: app};
+
+      final systemPackageNames = appsFromSystem.map((app) => app["packageName"] as String).toSet();
+      final appsRemovedFromSystem = knownApps.keys.where((packageName) => !systemPackageNames.contains(packageName));
+
+      final newOrUpdatedPackages = <String>[];
+      final changedApps = <dynamic>[];
+      for (final app in appsFromSystem) {
+        final known = knownApps[app["packageName"]];
+        final version = app["version"] ?? "(unknown)";
+        if (known == null || known.version != version) {
+          newOrUpdatedPackages.add(app["packageName"]);
+          changedApps.add(app);
+        } else if (known.name != app["name"] || known.sideloaded != app["sideloaded"]) {
+          changedApps.add(app);
+        }
+      }
+      final images = newOrUpdatedPackages.isEmpty
+          ? <String, dynamic>{}
+          : await _fLauncherChannel.getApplicationImages(newOrUpdatedPackages);
+      final appsToPersist = changedApps
+          .map((app) => _buildAppCompanion(app,
+              images: newOrUpdatedPackages.contains(app["packageName"]) ? images[app["packageName"]] ?? {} : null))
           .toList();
 
       final List<String> uninstalledApplications = [];
@@ -141,15 +178,42 @@ class AppsService extends ChangeNotifier {
         }
       });
 
-      await _database.persistApps(appsFromSystem);
-      await _database.deleteApps(uninstalledApplications);
+      if (appsToPersist.isNotEmpty) {
+        await _database.persistApps(appsToPersist);
+      }
+      if (uninstalledApplications.isNotEmpty) {
+        await _database.deleteApps(uninstalledApplications);
+      }
 
-      _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
-      _applications = await _database.listApplications();
+      changed = appsToPersist.isNotEmpty || uninstalledApplications.isNotEmpty;
+      if (changed) {
+        await _loadState();
+      }
     });
     if (shouldNotifyListeners) {
       notifyListeners();
     }
+    return changed;
+  }
+
+  /// Renders the banner and icon of every app again, for when they changed without the app version changing.
+  Future<void> refreshApplicationImages() async {
+    final applications = List<App>.of(_applications);
+    final images = await _fLauncherChannel.getApplicationImages(applications.map((app) => app.packageName).toList());
+    final companions = applications.where((app) => images.containsKey(app.packageName)).map((app) {
+      final appImages = images[app.packageName] as Map<dynamic, dynamic>;
+      return AppsCompanion(
+        packageName: Value(app.packageName),
+        name: Value(app.name),
+        version: Value(app.version),
+        sideloaded: Value(app.sideloaded),
+        banner: _imageValue(appImages, "banner"),
+        icon: _imageValue(appImages, "icon"),
+      );
+    }).toList();
+    await _database.persistApps(companions);
+    await _loadState();
+    notifyListeners();
   }
 
   Future<void> launchApp(App app) => _fLauncherChannel.launchApp(app.packageName);
@@ -218,10 +282,10 @@ class AppsService extends ChangeNotifier {
       orderedCategories.add(CategoriesCompanion(id: Value(category.id), order: Value(i + 1)));
     }
     await _database.insertCategory(CategoriesCompanion.insert(
-        name: categoryName,
-        type: type == CategoryType.row ? Value.absent() : Value(type),
-        order: 0,
-      ));
+      name: categoryName,
+      type: type == CategoryType.row ? Value.absent() : Value(type),
+      order: 0,
+    ));
     await _database.updateCategories(orderedCategories);
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     if (shouldNotifyListeners) {

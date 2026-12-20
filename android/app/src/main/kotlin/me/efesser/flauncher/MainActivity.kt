@@ -40,6 +40,8 @@ import io.flutter.plugin.common.EventChannel.StreamHandler
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.Serializable
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 private const val METHOD_CHANNEL = "me.efesser.flauncher/method"
 private const val EVENT_CHANNEL = "me.efesser.flauncher/event"
@@ -50,11 +52,15 @@ private const val WATCH_NEXT_MAX_PROGRAMS = 20
 class MainActivity : FlutterActivity() {
     val launcherAppsCallbacks = ArrayList<LauncherApps.Callback>()
 
+    // Rendering and encoding app images is slow: keep it off the platform thread
+    private val imageExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getApplications" -> result.success(getApplications())
+                "getApplicationImages" -> getApplicationImages(call.arguments as List<String>, result)
                 "applicationExists" -> result.success(applicationExists(call.arguments as String))
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
@@ -123,6 +129,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        imageExecutor.shutdown()
         val launcherApps = getSystemService(LAUNCHER_APPS_SERVICE) as LauncherApps
         launcherAppsCallbacks.forEach(launcherApps::unregisterCallback)
         super.onDestroy()
@@ -132,7 +139,35 @@ class MainActivity : FlutterActivity() {
         val tvActivitiesInfo = queryIntentActivities(false)
         val nonTvActivitiesInfo = queryIntentActivities(true)
                 .filter { nonTvActivityInfo -> !tvActivitiesInfo.any { tvActivityInfo -> tvActivityInfo.packageName == nonTvActivityInfo.packageName } }
-        return tvActivitiesInfo.map { buildAppMap(it, false) } + nonTvActivitiesInfo.map { buildAppMap(it, true) }
+        return tvActivitiesInfo.map { buildAppMetadata(it, false) } + nonTvActivitiesInfo.map { buildAppMetadata(it, true) }
+    }
+
+    /**
+     * Banner and icon of the given packages, as PNG. Only the apps whose images are not known yet are requested, the
+     * result is { packageName: { "banner": bytes?, "icon": bytes? } }.
+     */
+    private fun getApplicationImages(packageNames: List<String>, result: MethodChannel.Result) {
+        imageExecutor.execute {
+            try {
+                val tvActivitiesInfo = queryIntentActivities(false)
+                val nonTvActivitiesInfo = queryIntentActivities(true)
+                    .filter { nonTvActivityInfo -> !tvActivitiesInfo.any { it.packageName == nonTvActivityInfo.packageName } }
+                // the last activity of a package is the one getApplications() ends up keeping
+                val activitiesByPackage = (tvActivitiesInfo + nonTvActivitiesInfo).groupBy { it.packageName }
+                val images = HashMap<String, Map<String, ByteArray?>>()
+                packageNames.forEach { packageName ->
+                    activitiesByPackage[packageName]?.last()?.let { activityInfo ->
+                        images[packageName] = mapOf(
+                            "banner" to activityInfo.loadBanner(packageManager)?.let(::drawableToByteArray),
+                            "icon" to activityInfo.loadIcon(packageManager)?.let(::drawableToByteArray),
+                        )
+                    }
+                }
+                runOnUiThread { result.success(images) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("IMAGES_ERROR", e.message, null) }
+            }
+        }
     }
 
     private fun getApplication(packageName: String): Map<String, Serializable?>? {
@@ -162,13 +197,16 @@ class MainActivity : FlutterActivity() {
                     .addCategory(if (sideloaded) CATEGORY_LAUNCHER else CATEGORY_LEANBACK_LAUNCHER), 0)
             .map(ResolveInfo::activityInfo)
 
-    private fun buildAppMap(activityInfo: ActivityInfo, sideloaded: Boolean) = mapOf(
+    private fun buildAppMetadata(activityInfo: ActivityInfo, sideloaded: Boolean): Map<String, Serializable?> = mapOf(
             "name" to activityInfo.loadLabel(packageManager).toString(),
             "packageName" to activityInfo.packageName,
-            "banner" to activityInfo.loadBanner(packageManager)?.let(::drawableToByteArray),
-            "icon" to activityInfo.loadIcon(packageManager)?.let(::drawableToByteArray),
             "version" to packageManager.getPackageInfo(activityInfo.packageName, 0).versionName,
             "sideloaded" to sideloaded,
+    )
+
+    private fun buildAppMap(activityInfo: ActivityInfo, sideloaded: Boolean): Map<String, Serializable?> = buildAppMetadata(activityInfo, sideloaded) + mapOf<String, Serializable?>(
+            "banner" to activityInfo.loadBanner(packageManager)?.let(::drawableToByteArray),
+            "icon" to activityInfo.loadIcon(packageManager)?.let(::drawableToByteArray),
     )
 
     private fun launchApp(packageName: String) = try {
