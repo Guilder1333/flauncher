@@ -16,46 +16,84 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:http/http.dart';
-import 'package:unsplash_client/unsplash_client.dart' as unsplash;
+
+const _apiHost = "api.unsplash.com";
 
 class UnsplashService {
-  final unsplash.UnsplashClient _unsplashClient;
+  final Client _client;
+  final String _accessKey;
 
-  UnsplashService(this._unsplashClient);
+  UnsplashService(this._client, this._accessKey);
 
-  Future<Photo> randomPhoto(String query) async =>
-      (await _unsplashClient.photos.random(query: query, orientation: unsplash.PhotoOrientation.landscape).goAndGet())
-          .map(_buildPhoto)
-          .first;
+  Map<String, String> get _headers => {"Accept-Version": "v1", "Authorization": "Client-ID $_accessKey"};
 
-  Future<List<Photo>> searchPhotos(String query) async => (await _unsplashClient.photos
-          .random(query: query, orientation: unsplash.PhotoOrientation.landscape, count: 30)
-          .goAndGet())
-      .map(_buildPhoto)
-      .toList();
+  Future<Photo> randomPhoto(String query) async => (await _random(query, 1)).first;
 
-  Future<Uint8List> downloadPhoto(Photo photo) => _downloadResized(photo);
+  Future<List<Photo>> searchPhotos(String query) => _random(query, 30);
 
-  Future<Uint8List> _downloadResized(Photo photo) async {
+  Future<List<Photo>> _random(String query, int count) async {
+    final uri = Uri.https(_apiHost, "/photos/random", {
+      "query": query,
+      "orientation": "landscape",
+      "count": count.toString(),
+    });
+    final response = await _client.get(uri, headers: _headers);
+    _checkResponse(response);
+    final json = jsonDecode(response.body);
+    final photos = json is List ? json : [json];
+    return photos.map((photo) => _buildPhoto(photo as Map<String, dynamic>)).toList();
+  }
+
+  Future<Uint8List> downloadPhoto(Photo photo) async {
     final size = window.physicalSize;
-    await _unsplashClient.photos.download(photo.id).goAndGet();
-    final uri = photo.raw.resizePhoto(
-      width: size.width.toInt(),
-      height: size.height.toInt(),
-      fit: unsplash.ResizeFitMode.clip,
-      format: unsplash.ImageFormat.jpg,
-      quality: 75,
-    );
-    final response = await get(uri);
+    // Unsplash API guidelines: trigger the download endpoint when a photo is used
+    await _client.get(Uri.https(_apiHost, "/photos/${photo.id}/download"), headers: _headers);
+    final uri = photo.raw.replace(queryParameters: {
+      ...photo.raw.queryParameters,
+      "w": size.width.toInt().toString(),
+      "h": size.height.toInt().toString(),
+      "fit": "clip",
+      "fm": "jpg",
+      "q": "75",
+    });
+    final response = await _client.get(uri);
+    _checkResponse(response);
     return response.bodyBytes;
   }
 
-  Photo _buildPhoto(unsplash.Photo photo) => Photo(photo.id, photo.user.name, photo.urls.small, photo.urls.raw,
-      photo.user.links.html.replace(queryParameters: {"utm_source": "flauncher", "utm_medium": "referral"}));
+  void _checkResponse(Response response) {
+    if (response.statusCode != 200) {
+      throw UnsplashException(response.statusCode, response.body);
+    }
+  }
+
+  Photo _buildPhoto(Map<String, dynamic> json) {
+    final user = json["user"] as Map<String, dynamic>;
+    final urls = json["urls"] as Map<String, dynamic>;
+    return Photo(
+      json["id"] as String,
+      user["name"] as String,
+      Uri.parse(urls["small"] as String),
+      Uri.parse(urls["raw"] as String),
+      Uri.parse((user["links"] as Map<String, dynamic>)["html"] as String)
+          .replace(queryParameters: {"utm_source": "flauncher", "utm_medium": "referral"}),
+    );
+  }
+}
+
+class UnsplashException implements Exception {
+  final int statusCode;
+  final String body;
+
+  UnsplashException(this.statusCode, this.body);
+
+  @override
+  String toString() => "UnsplashException: $statusCode $body";
 }
 
 class Photo {

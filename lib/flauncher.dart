@@ -27,6 +27,7 @@ import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/time_widget.dart';
+import 'package:flauncher/widgets/watch_next_row.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -65,6 +66,11 @@ class FLauncher extends StatelessWidget {
                     key: Key(categoryWithApps.category.id.toString()),
                     category: categoryWithApps.category,
                     applications: categoryWithApps.applications),
+              );
+            case CategoryType.watchNext:
+              return WatchNextRow(
+                key: Key(categoryWithApps.category.id.toString()),
+                category: categoryWithApps.category,
               );
             case CategoryType.grid:
               return Padding(
@@ -117,6 +123,8 @@ class FLauncher extends StatelessWidget {
           fit: BoxFit.cover,
           height: window.physicalSize.height,
           width: window.physicalSize.width,
+          // wallpapers can be much larger than the screen (Wallhaven), no need to decode every pixel
+          cacheWidth: window.physicalSize.width.toInt(),
         )
       : Container(key: Key("background"), decoration: BoxDecoration(gradient: gradient));
 

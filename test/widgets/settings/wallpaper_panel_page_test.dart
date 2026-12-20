@@ -20,6 +20,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
 import 'package:flauncher/widgets/settings/unsplash_panel_page.dart';
+import 'package:flauncher/widgets/settings/wallhaven_panel_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,6 +43,8 @@ void main() {
     final settingsService = MockSettingsService();
     final wallpaperService = MockWallpaperService();
     when(settingsService.unsplashEnabled).thenReturn(true);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.wallhavenLink).thenReturn(null);
     when(settingsService.unsplashAuthor).thenReturn('{"username": "John Doe", "link": "https://localhost"}');
 
     await _pumpWidgetWithProviders(tester, settingsService, wallpaperService);
@@ -52,10 +55,39 @@ void main() {
     expect(find.byKey(Key("UnsplashPanelPage")), findsOneWidget);
   });
 
+  testWidgets("'Wallhaven' is hidden without API key", (tester) async {
+    final settingsService = MockSettingsService();
+    when(settingsService.unsplashEnabled).thenReturn(false);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.unsplashAuthor).thenReturn(null);
+    when(settingsService.wallhavenLink).thenReturn(null);
+
+    await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
+
+    expect(find.text("Wallhaven"), findsNothing);
+  });
+
+  testWidgets("'Wallhaven' navigates to WallhavenPanelPage and shows attribution", (tester) async {
+    final settingsService = MockSettingsService();
+    when(settingsService.unsplashEnabled).thenReturn(false);
+    when(settingsService.wallhavenEnabled).thenReturn(true);
+    when(settingsService.unsplashAuthor).thenReturn(null);
+    when(settingsService.wallhavenLink).thenReturn("https://wallhaven.cc/w/94x38z");
+
+    await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
+
+    expect(find.text("Wallpaper from Wallhaven"), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byKey(Key("WallhavenPanelPage")), findsOneWidget);
+  });
+
   testWidgets("'Gradient' navigates to GradientPanelPage", (tester) async {
     final settingsService = MockSettingsService();
     final wallpaperService = MockWallpaperService();
     when(settingsService.unsplashEnabled).thenReturn(true);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.wallhavenLink).thenReturn(null);
     when(settingsService.unsplashAuthor).thenReturn(null);
 
     await _pumpWidgetWithProviders(tester, settingsService, wallpaperService);
@@ -71,6 +103,8 @@ void main() {
       final settingsService = MockSettingsService();
       final wallpaperService = MockWallpaperService();
       when(settingsService.unsplashEnabled).thenReturn(true);
+      when(settingsService.wallhavenEnabled).thenReturn(false);
+      when(settingsService.wallhavenLink).thenReturn(null);
       when(settingsService.unsplashAuthor).thenReturn(null);
 
       await _pumpWidgetWithProviders(tester, settingsService, wallpaperService);
@@ -86,6 +120,8 @@ void main() {
       final settingsService = MockSettingsService();
       final wallpaperService = MockWallpaperService();
       when(settingsService.unsplashEnabled).thenReturn(true);
+      when(settingsService.wallhavenEnabled).thenReturn(false);
+      when(settingsService.wallhavenLink).thenReturn(null);
       when(wallpaperService.pickWallpaper()).thenThrow(NoFileExplorerException());
       when(settingsService.unsplashAuthor).thenReturn(null);
 
@@ -115,6 +151,7 @@ Future<void> _pumpWidgetWithProviders(
       builder: (_, __) => MaterialApp(
         routes: {
           UnsplashPanelPage.routeName: (_) => Container(key: Key("UnsplashPanelPage")),
+          WallhavenPanelPage.routeName: (_) => Container(key: Key("WallhavenPanelPage")),
           GradientPanelPage.routeName: (_) => Container(key: Key("GradientPanelPage")),
         },
         home: Scaffold(body: WallpaperPanelPage()),

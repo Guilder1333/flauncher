@@ -20,6 +20,7 @@ import 'package:drift/drift.dart';
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/unsplash_service.dart';
+import 'package:flauncher/wallhaven_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mockito/mockito.dart';
@@ -45,8 +46,9 @@ void main() {
       final settingsService = MockSettingsService();
       when(imagePicker.pickImage(source: ImageSource.gallery)).thenAnswer((_) => Future.value(pickedFile));
       when(fLauncherChannel.checkForGetContentAvailability()).thenAnswer((_) => Future.value(true));
-      final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, MockUnsplashService())
-        ..settingsService = settingsService;
+      final wallpaperService =
+          WallpaperService(imagePicker, fLauncherChannel, MockUnsplashService(), MockWallhavenService())
+            ..settingsService = settingsService;
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
       await wallpaperService.pickWallpaper();
@@ -59,7 +61,8 @@ void main() {
     test("throws error when no file explorer installed", () async {
       final fLauncherChannel = MockFLauncherChannel();
       when(fLauncherChannel.checkForGetContentAvailability()).thenAnswer((_) => Future.value(false));
-      final wallpaperService = WallpaperService(_MockImagePicker(), fLauncherChannel, MockUnsplashService());
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), fLauncherChannel, MockUnsplashService(), MockWallhavenService());
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
       expect(() async => await wallpaperService.pickWallpaper(), throwsA(isInstanceOf<NoFileExplorerException>()));
@@ -80,7 +83,7 @@ void main() {
     );
     when(unsplashService.randomPhoto("test")).thenAnswer((_) => Future.value(photo));
     when(unsplashService.downloadPhoto(photo)).thenAnswer((_) => Future.value(Uint8List.fromList([0x01])));
-    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService)
+    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService())
       ..settingsService = settingsService;
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
@@ -103,7 +106,7 @@ void main() {
       Uri.parse("http://localhost/@author"),
     );
     when(unsplashService.searchPhotos("test")).thenAnswer((_) => Future.value([photo]));
-    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService);
+    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService());
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
     final photos = await wallpaperService.searchFromUnsplash("test");
@@ -124,7 +127,7 @@ void main() {
       Uri.parse("http://localhost/@author"),
     );
     when(unsplashService.downloadPhoto(photo)).thenAnswer((_) => Future.value(Uint8List.fromList([0x01])));
-    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService)
+    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService())
       ..settingsService = settingsService;
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
@@ -135,12 +138,81 @@ void main() {
     expect(wallpaperService.wallpaperBytes, [0x01]);
   });
 
+  group("Wallhaven", () {
+    final wallpaper = Wallpaper(
+      "94x38z",
+      "3840x2160",
+      Uri.parse("http://localhost/thumb.jpg"),
+      Uri.parse("http://localhost/full.jpg"),
+      Uri.parse("http://localhost/w/94x38z"),
+    );
+
+    test("randomFromWallhaven", () async {
+      final wallhavenService = MockWallhavenService();
+      final settingsService = MockSettingsService();
+      when(wallhavenService.randomWallpaper(["cat"])).thenAnswer((_) => Future.value(wallpaper));
+      when(wallhavenService.downloadWallpaper(wallpaper)).thenAnswer((_) => Future.value(Uint8List.fromList([0x02])));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), MockUnsplashService(), wallhavenService)
+            ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.randomFromWallhaven(["cat"]);
+
+      verify(wallhavenService.randomWallpaper(["cat"]));
+      verify(settingsService.setWallhavenLink("http://localhost/w/94x38z"));
+      verify(settingsService.setUnsplashAuthor(null));
+      expect(wallpaperService.wallpaperBytes, [0x02]);
+    });
+
+    test("searchFromWallhaven", () async {
+      final wallhavenService = MockWallhavenService();
+      when(wallhavenService.searchWallpapers(["cat"])).thenAnswer((_) => Future.value([wallpaper]));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), MockUnsplashService(), wallhavenService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      expect(await wallpaperService.searchFromWallhaven(["cat"]), [wallpaper]);
+    });
+
+    test("setFromWallhaven", () async {
+      final wallhavenService = MockWallhavenService();
+      final settingsService = MockSettingsService();
+      when(wallhavenService.downloadWallpaper(wallpaper)).thenAnswer((_) => Future.value(Uint8List.fromList([0x03])));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), MockUnsplashService(), wallhavenService)
+            ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.setFromWallhaven(wallpaper);
+
+      verify(settingsService.setWallhavenLink("http://localhost/w/94x38z"));
+      expect(wallpaperService.wallpaperBytes, [0x03]);
+    });
+
+    test("Unsplash wallpaper clears the Wallhaven link", () async {
+      final unsplashService = MockUnsplashService();
+      final settingsService = MockSettingsService();
+      final photo = Photo("id", "John Doe", Uri.parse("http://localhost/s.jpg"), Uri.parse("http://localhost/r.jpg"),
+          Uri.parse("http://localhost/@author"));
+      when(unsplashService.downloadPhoto(photo)).thenAnswer((_) => Future.value(Uint8List.fromList([0x01])));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), unsplashService, MockWallhavenService())
+            ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.setFromUnsplash(photo);
+
+      verify(settingsService.setWallhavenLink(null));
+    });
+  });
+
   test("setGradient", () async {
     final imagePicker = _MockImagePicker();
     final fLauncherChannel = MockFLauncherChannel();
     final unsplashService = MockUnsplashService();
     final settingsService = MockSettingsService();
-    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService)
+    final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService())
       ..settingsService = settingsService;
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
@@ -148,6 +220,7 @@ void main() {
 
     verify(settingsService.setGradientUuid(FLauncherGradients.greatWhale.uuid));
     verify(settingsService.setUnsplashAuthor(null));
+    verify(settingsService.setWallhavenLink(null));
     expect(wallpaperService.wallpaperBytes, null);
   });
 
@@ -158,7 +231,7 @@ void main() {
       final unsplashService = MockUnsplashService();
       final settingsService = MockSettingsService();
       when(settingsService.gradientUuid).thenReturn(null);
-      final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService)
+      final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService())
         ..settingsService = settingsService;
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
@@ -173,7 +246,7 @@ void main() {
       final unsplashService = MockUnsplashService();
       final settingsService = MockSettingsService();
       when(settingsService.gradientUuid).thenReturn(FLauncherGradients.grassShampoo.uuid);
-      final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService)
+      final wallpaperService = WallpaperService(imagePicker, fLauncherChannel, unsplashService, MockWallhavenService())
         ..settingsService = settingsService;
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 

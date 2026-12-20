@@ -17,6 +17,7 @@
  */
 
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +52,19 @@ class BackAction extends Action<BackIntent> {
 
 class BackIntent extends Intent {
   const BackIntent();
+}
+
+class OpenSettingsAction extends Action<OpenSettingsIntent> {
+  final BuildContext context;
+
+  OpenSettingsAction(this.context);
+
+  @override
+  void invoke(OpenSettingsIntent intent) => showDialog(context: context, builder: (_) => SettingsPanel());
+}
+
+class OpenSettingsIntent extends Intent {
+  const OpenSettingsIntent();
 }
 
 Future<bool> shouldPopScope(BuildContext context) async => !await context.read<AppsService>().isDefaultLauncher();

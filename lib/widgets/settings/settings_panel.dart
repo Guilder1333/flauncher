@@ -24,6 +24,7 @@ import 'package:flauncher/widgets/settings/category_panel_page.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
 import 'package:flauncher/widgets/settings/settings_panel_page.dart';
 import 'package:flauncher/widgets/settings/unsplash_panel_page.dart';
+import 'package:flauncher/widgets/settings/wallhaven_panel_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     return MaterialPageRoute(builder: (_) => WallpaperPanelPage());
                   case UnsplashPanelPage.routeName:
                     return MaterialPageRoute(builder: (_) => UnsplashPanelPage());
+                  case WallhavenPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => WallhavenPanelPage());
                   case GradientPanelPage.routeName:
                     return MaterialPageRoute(builder: (_) => GradientPanelPage());
                   case ApplicationsPanelPage.routeName:
