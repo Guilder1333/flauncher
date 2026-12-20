@@ -292,6 +292,16 @@ void main() {
     verify(channel.uninstallApp(app.packageName));
   });
 
+  test("openBluetoothSettings calls channel", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+
+    await appsService.openBluetoothSettings();
+
+    verify(channel.openBluetoothSettings());
+  });
+
   test("openSettings calls channel", () async {
     final channel = MockFLauncherChannel();
     final database = MockFLauncherDatabase();

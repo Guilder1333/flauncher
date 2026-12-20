@@ -224,6 +224,8 @@ class AppsService extends ChangeNotifier {
 
   Future<void> openSettings() => _fLauncherChannel.openSettings();
 
+  Future<void> openBluetoothSettings() => _fLauncherChannel.openBluetoothSettings();
+
   Future<bool> isDefaultLauncher() => _fLauncherChannel.isDefaultLauncher();
 
   Future<void> startAmbientMode() => _fLauncherChannel.startAmbientMode();

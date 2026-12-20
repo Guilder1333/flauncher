@@ -57,6 +57,24 @@ class MainActivity : FlutterActivity() {
     // Rendering and encoding app images is slow: keep it off the platform thread
     private val imageExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
+    // Not every Android TV handles the standard Bluetooth action: fall back to the TV pairing screen, then to settings.
+    private fun openBluetoothSettings(): Boolean {
+        val candidates = listOf(
+            Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
+            Intent("com.google.android.intent.action.CONNECT_INPUT"),
+            Intent(Settings.ACTION_SETTINGS)
+        )
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                // nothing handles this intent (ActivityNotFoundException): try the next one
+            }
+        }
+        return false
+    }
+
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
@@ -66,6 +84,7 @@ class MainActivity : FlutterActivity() {
                 "applicationExists" -> result.success(applicationExists(call.arguments as String))
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
+                "openBluetoothSettings" -> result.success(openBluetoothSettings())
                 "openAppInfo" -> result.success(openAppInfo(call.arguments as String))
                 "uninstallApp" -> result.success(uninstallApp(call.arguments as String))
                 "isDefaultLauncher" -> result.success(isDefaultLauncher())

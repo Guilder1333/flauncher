@@ -81,6 +81,16 @@ class SettingsPanelPage extends StatelessWidget {
                 ),
                 onPressed: () => context.read<AppsService>().openSettings(),
               ),
+              TextButton(
+                child: Row(
+                  children: [
+                    Icon(Icons.bluetooth),
+                    Container(width: 8),
+                    Text("Bluetooth devices", style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
+                onPressed: () => context.read<AppsService>().openBluetoothSettings(),
+              ),
               Divider(),
               SwitchListTile(
                 contentPadding: EdgeInsets.symmetric(horizontal: 8),
