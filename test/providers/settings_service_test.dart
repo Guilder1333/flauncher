@@ -59,6 +59,29 @@ void main() {
     expect(sharedPreferences.getBool("analytics_enabled"), isTrue);
   });
 
+  test("daily wallpaper settings", () async {
+    final sharedPreferences = await SharedPreferences.getInstance();
+    final settingsService = SettingsService(
+        sharedPreferences, MockFirebaseCrashlytics(), MockFirebaseAnalytics(), MockFirebaseRemoteConfig());
+    expect(settingsService.dailyWallpaperEnabled, isFalse);
+    expect(settingsService.wallpaperSource, isNull);
+    expect(settingsService.dailyWallpaperLastChange, isNull);
+
+    await settingsService.setWallpaperOrigin("wallhaven", "nature, space");
+    await settingsService.setDailyWallpaperEnabled(true);
+
+    expect(settingsService.wallpaperSource, "wallhaven");
+    expect(settingsService.wallpaperQuery, "nature, space");
+    expect(settingsService.dailyWallpaperEnabled, isTrue);
+    // turning it on starts the day from now
+    expect(DateTime.now().difference(settingsService.dailyWallpaperLastChange!).inSeconds, lessThan(5));
+
+    await settingsService.setWallpaperOrigin(null, null);
+
+    expect(settingsService.wallpaperSource, isNull);
+    expect(settingsService.wallpaperQuery, isNull);
+  });
+
   test("setUse24HourTimeFormat", () async {
     final sharedPreferences = await SharedPreferences.getInstance();
     final firebaseCrashlytics = MockFirebaseCrashlytics();

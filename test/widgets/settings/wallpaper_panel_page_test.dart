@@ -41,6 +41,7 @@ void main() {
 
   testWidgets("'Unsplash' navigates to UnsplashPanelPage", (tester) async {
     final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
     final wallpaperService = MockWallpaperService();
     when(settingsService.unsplashEnabled).thenReturn(true);
     when(settingsService.wallhavenEnabled).thenReturn(false);
@@ -55,8 +56,44 @@ void main() {
     expect(find.byKey(Key("UnsplashPanelPage")), findsOneWidget);
   });
 
+  testWidgets("'Change wallpaper every day' is disabled until a wallpaper comes from an online source", (tester) async {
+    final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
+    when(settingsService.unsplashEnabled).thenReturn(false);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.unsplashAuthor).thenReturn(null);
+    when(settingsService.wallhavenLink).thenReturn(null);
+    when(settingsService.wallpaperSource).thenReturn(null);
+
+    await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
+
+    expect(find.text("Pick a wallpaper from Unsplash or Wallhaven first."), findsOneWidget);
+    final checkbox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+    expect(checkbox.onChanged, isNull);
+  });
+
+  testWidgets("'Change wallpaper every day' turns the daily change on", (tester) async {
+    final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
+    when(settingsService.unsplashEnabled).thenReturn(false);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.unsplashAuthor).thenReturn(null);
+    when(settingsService.wallhavenLink).thenReturn(null);
+    when(settingsService.wallpaperSource).thenReturn("unsplash");
+    when(settingsService.wallpaperQuery).thenReturn("landscape wallpaper");
+    when(settingsService.dailyWallpaperEnabled).thenReturn(false);
+
+    await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
+
+    expect(find.textContaining("A random one from Unsplash: landscape wallpaper"), findsOneWidget);
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    verify(settingsService.setDailyWallpaperEnabled(true));
+  });
+
   testWidgets("'Wallhaven' is hidden without API key", (tester) async {
     final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
     when(settingsService.unsplashEnabled).thenReturn(false);
     when(settingsService.wallhavenEnabled).thenReturn(false);
     when(settingsService.unsplashAuthor).thenReturn(null);
@@ -69,6 +106,7 @@ void main() {
 
   testWidgets("'Wallhaven' navigates to WallhavenPanelPage and shows attribution", (tester) async {
     final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
     when(settingsService.unsplashEnabled).thenReturn(false);
     when(settingsService.wallhavenEnabled).thenReturn(true);
     when(settingsService.unsplashAuthor).thenReturn(null);
@@ -84,6 +122,7 @@ void main() {
 
   testWidgets("'Gradient' navigates to GradientPanelPage", (tester) async {
     final settingsService = MockSettingsService();
+    when(settingsService.wallpaperSource).thenReturn(null);
     final wallpaperService = MockWallpaperService();
     when(settingsService.unsplashEnabled).thenReturn(true);
     when(settingsService.wallhavenEnabled).thenReturn(false);
@@ -101,6 +140,7 @@ void main() {
   group("'Custom'", () {
     testWidgets("opens file explorer if available", (tester) async {
       final settingsService = MockSettingsService();
+      when(settingsService.wallpaperSource).thenReturn(null);
       final wallpaperService = MockWallpaperService();
       when(settingsService.unsplashEnabled).thenReturn(true);
       when(settingsService.wallhavenEnabled).thenReturn(false);
@@ -118,6 +158,7 @@ void main() {
 
     testWidgets("shows snack bar if not file explorer available", (tester) async {
       final settingsService = MockSettingsService();
+      when(settingsService.wallpaperSource).thenReturn(null);
       final wallpaperService = MockWallpaperService();
       when(settingsService.unsplashEnabled).thenReturn(true);
       when(settingsService.wallhavenEnabled).thenReturn(false);

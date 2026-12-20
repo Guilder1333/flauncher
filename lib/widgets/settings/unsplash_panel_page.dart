@@ -134,6 +134,7 @@ class _SearchTab extends StatefulWidget {
 class _SearchTabState extends State<_SearchTab> {
   bool enabled = true;
   List<Photo> _searchResults = [];
+  String _query = "";
 
   @override
   Widget build(BuildContext context) => Column(
@@ -156,6 +157,7 @@ class _SearchTabState extends State<_SearchTab> {
                 decoration: InputDecoration(labelText: "Search", isDense: true),
                 keyboardType: TextInputType.text,
                 onSubmitted: (value) async {
+                  _query = value;
                   if (enabled) {
                     setState(() {
                       enabled = false;
@@ -209,7 +211,7 @@ class _SearchTabState extends State<_SearchTab> {
                           if (enabled) {
                             setState(() => enabled = false);
                             try {
-                              await context.read<WallpaperService>().setFromUnsplash(photo);
+                              await context.read<WallpaperService>().setFromUnsplash(photo, query: _query);
                             } finally {
                               setState(() => enabled = true);
                             }
