@@ -24,6 +24,7 @@ import android.content.Intent.*
 import android.content.pm.*
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import android.media.tv.TvContract
 import android.net.Uri
@@ -74,6 +75,7 @@ class MainActivity : FlutterActivity() {
                 "getWatchNextPrograms" -> result.success(getWatchNextPrograms())
                 "launchWatchNextProgram" -> result.success(launchWatchNextProgram(call.arguments as String))
                 "loadImage" -> result.success(loadImage(call.arguments as String))
+                "scaleImage" -> scaleImage(call.argument<ByteArray>("bytes")!!, call.argument<Int>("width")!!, call.argument<Int>("height")!!, result)
                 else -> throw IllegalArgumentException()
             }
         }
@@ -334,6 +336,57 @@ class MainActivity : FlutterActivity() {
         contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() }
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * Scales the image down so that it covers exactly width x height, centre-cropping what overflows. Never upscales:
+     * returns null when the image is not larger than that or cannot be decoded, the caller then keeps the original.
+     */
+    private fun scaleImage(bytes: ByteArray, width: Int, height: Int, result: MethodChannel.Result) {
+        imageExecutor.execute {
+            val scaled: ByteArray? = try {
+                scaleImageToCover(bytes, width, height)
+            } catch (e: Throwable) {
+                null
+            }
+            runOnUiThread { result.success(scaled) }
+        }
+    }
+
+    private fun scaleImageToCover(bytes: ByteArray, width: Int, height: Int): ByteArray? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val sourceWidth = bounds.outWidth
+        val sourceHeight = bounds.outHeight
+        if (sourceWidth <= 0 || sourceHeight <= 0 || width <= 0 || height <= 0) {
+            return null
+        }
+        val scale = Math.max(width.toFloat() / sourceWidth, height.toFloat() / sourceHeight)
+        if (scale >= 1f) {
+            return null
+        }
+        val scaledWidth = Math.max(width, Math.ceil((sourceWidth * scale).toDouble()).toInt())
+        val scaledHeight = Math.max(height, Math.ceil((sourceHeight * scale).toDouble()).toInt())
+
+        // let the decoder skip pixels in powers of two, then finish with an exact (filtered) resize
+        var sampleSize = 1
+        while (sourceWidth / (sampleSize * 2) >= scaledWidth && sourceHeight / (sampleSize * 2) >= scaledHeight) {
+            sampleSize *= 2
+        }
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sampleSize })
+                ?: return null
+        val resized = Bitmap.createScaledBitmap(decoded, scaledWidth, scaledHeight, true)
+        val cropped = Bitmap.createBitmap(resized, (scaledWidth - width) / 2, (scaledHeight - height) / 2, width, height)
+        val stream = ByteArrayOutputStream()
+        if (cropped.hasAlpha()) {
+            cropped.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        } else {
+            cropped.compress(Bitmap.CompressFormat.JPEG, 92, stream)
+        }
+        if (resized !== decoded) decoded.recycle()
+        if (cropped !== resized) resized.recycle()
+        cropped.recycle()
+        return stream.toByteArray()
     }
 
     private fun drawableToByteArray(drawable: Drawable): ByteArray? {

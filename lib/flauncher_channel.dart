@@ -60,6 +60,11 @@ class FLauncherChannel {
 
   Future<Uint8List?> loadImage(String uri) async => await _methodChannel.invokeMethod('loadImage', uri);
 
+  /// Scales the image down so it covers exactly [width] x [height] (centre-cropped), null when it is not larger or
+  /// cannot be decoded.
+  Future<Uint8List?> scaleImage(Uint8List bytes, int width, int height) async =>
+      await _methodChannel.invokeMethod('scaleImage', {"bytes": bytes, "width": width, "height": height});
+
   void addAppsChangedListener(void Function(Map<dynamic, dynamic>) listener) =>
       _eventChannel.receiveBroadcastStream().listen((event) => listener(event));
 }

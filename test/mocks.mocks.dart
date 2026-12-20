@@ -441,6 +441,23 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         returnValue: _i11.Future<_i12.Uint8List?>.value(),
       ) as _i11.Future<_i12.Uint8List?>);
   @override
+  _i11.Future<_i12.Uint8List?> scaleImage(
+    _i12.Uint8List? bytes,
+    int? width,
+    int? height,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #scaleImage,
+          [
+            bytes,
+            width,
+            height,
+          ],
+        ),
+        returnValue: _i11.Future<_i12.Uint8List?>.value(),
+      ) as _i11.Future<_i12.Uint8List?>);
+  @override
   void addAppsChangedListener(void Function(Map<dynamic, dynamic>)? listener) => super.noSuchMethod(
         Invocation.method(
           #addAppsChangedListener,
