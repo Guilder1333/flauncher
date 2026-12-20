@@ -42,9 +42,9 @@ class SettingsService extends ChangeNotifier {
   final FirebaseRemoteConfig _firebaseRemoteConfig;
   late final Timer _remoteConfigRefreshTimer;
 
-  bool get crashReportsEnabled => _sharedPreferences.getBool(_crashReportsEnabledKey) ?? true;
+  bool get crashReportsEnabled => _sharedPreferences.getBool(_crashReportsEnabledKey) ?? false;
 
-  bool get analyticsEnabled => _sharedPreferences.getBool(_analyticsEnabledKey) ?? true;
+  bool get analyticsEnabled => _sharedPreferences.getBool(_analyticsEnabledKey) ?? false;
 
   bool get use24HourTimeFormat => _sharedPreferences.getBool(_use24HourTimeFormatKey) ?? true;
 

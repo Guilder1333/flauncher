@@ -86,25 +86,29 @@ class FLauncher extends StatelessWidget {
 
   AppBar _appBar(BuildContext context) => AppBar(
         actions: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                left: 2.0,
-                top: 18.0,
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2, tileMode: TileMode.decal),
-                  child: Icon(Icons.settings_outlined, color: Colors.black54),
+          Focus(
+            debugLabel: topBarFocusLabel,
+            canRequestFocus: false,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 2.0,
+                  top: 18.0,
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2, tileMode: TileMode.decal),
+                    child: Icon(Icons.settings_outlined, color: Colors.black54),
+                  ),
                 ),
-              ),
-              IconButton(
-                padding: EdgeInsets.all(2),
-                constraints: BoxConstraints(),
-                splashRadius: 20,
-                icon: Icon(Icons.settings_outlined),
-                onPressed: () => showDialog(context: context, builder: (_) => SettingsPanel()),
-              ),
-            ],
+                IconButton(
+                  padding: EdgeInsets.all(2),
+                  constraints: BoxConstraints(),
+                  splashRadius: 20,
+                  icon: Icon(Icons.settings_outlined),
+                  onPressed: () => showDialog(context: context, builder: (_) => SettingsPanel()),
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: EdgeInsets.only(left: 16, right: 32),

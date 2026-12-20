@@ -229,7 +229,16 @@ void main() {
 
       final crashReportsEnabled = settingsService.crashReportsEnabled;
 
-      expect(crashReportsEnabled, isTrue);
+      expect(crashReportsEnabled, isFalse);
+    });
+
+    test("analytics are disabled by default", () async {
+      final sharedPreferences = await SharedPreferences.getInstance();
+      await sharedPreferences.clear();
+      final settingsService = SettingsService(
+          sharedPreferences, MockFirebaseCrashlytics(), MockFirebaseAnalytics(), MockFirebaseRemoteConfig());
+
+      expect(settingsService.analyticsEnabled, isFalse);
     });
 
     test("with value from shared preferences", () async {

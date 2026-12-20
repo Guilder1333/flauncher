@@ -37,6 +37,12 @@ class FLauncherChannel {
 
   Future<void> openSettings() async => await _methodChannel.invokeMethod('openSettings');
 
+  /// Paired Bluetooth devices ({ name, address, type: audio | input | other }), null if they cannot be read.
+  Future<List<dynamic>?> getPairedBluetoothDevices() async =>
+      await _methodChannel.invokeListMethod('getPairedBluetoothDevices');
+
+  Future<void> openBluetoothSettings() async => await _methodChannel.invokeMethod('openBluetoothSettings');
+
   Future<void> openAppInfo(String packageName) async => await _methodChannel.invokeMethod('openAppInfo', packageName);
 
   Future<void> uninstallApp(String packageName) async => await _methodChannel.invokeMethod('uninstallApp', packageName);

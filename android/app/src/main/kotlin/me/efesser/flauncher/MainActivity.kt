@@ -22,6 +22,8 @@ import android.Manifest
 import android.content.Intent
 import android.content.Intent.*
 import android.content.pm.*
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.BitmapFactory
@@ -29,6 +31,7 @@ import android.graphics.drawable.Drawable
 import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.os.UserHandle
 import android.util.Log
 import android.provider.Settings
@@ -56,6 +59,39 @@ class MainActivity : FlutterActivity() {
     // Rendering and encoding app images is slow: keep it off the platform thread
     private val imageExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
+    /** Paired Bluetooth devices, or null when they cannot be read (no adapter, or no permission on Android 12+). */
+    private fun getPairedBluetoothDevices(): List<Map<String, String>>? = try {
+        val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        adapter?.bondedDevices?.map { device ->
+            val type = when (device.bluetoothClass?.majorDeviceClass) {
+                BluetoothClass.Device.Major.AUDIO_VIDEO -> "audio"
+                BluetoothClass.Device.Major.PERIPHERAL -> "input"
+                else -> "other"
+            }
+            mapOf("name" to (device.name ?: device.address), "address" to device.address, "type" to type)
+        }?.sortedBy { it["name"]!!.lowercase() }
+    } catch (e: SecurityException) {
+        null
+    }
+
+    // Not every Android TV handles the standard Bluetooth action: fall back to the TV pairing screen, then to settings.
+    private fun openBluetoothSettings(): Boolean {
+        val candidates = listOf(
+            Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
+            Intent("com.google.android.intent.action.CONNECT_INPUT"),
+            Intent(Settings.ACTION_SETTINGS)
+        )
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                // nothing handles this intent (ActivityNotFoundException): try the next one
+            }
+        }
+        return false
+    }
+
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
@@ -65,6 +101,8 @@ class MainActivity : FlutterActivity() {
                 "applicationExists" -> result.success(applicationExists(call.arguments as String))
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
+                "getPairedBluetoothDevices" -> result.success(getPairedBluetoothDevices())
+                "openBluetoothSettings" -> result.success(openBluetoothSettings())
                 "openAppInfo" -> result.success(openAppInfo(call.arguments as String))
                 "uninstallApp" -> result.success(uninstallApp(call.arguments as String))
                 "isDefaultLauncher" -> result.success(isDefaultLauncher())
@@ -121,11 +159,21 @@ class MainActivity : FlutterActivity() {
     }
 
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var permissionRequestedAt = 0L
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == WATCH_NEXT_PERMISSION_REQUEST) {
-            pendingPermissionResult?.success(hasWatchNextPermission())
+            val granted = hasWatchNextPermission()
+            // Denied and no dialog was (or can be) shown: the system will not ask again, or the firmware suppresses the
+            // dialog. Nobody answers a dialog in under half a second. The only way left is the permissions of the app
+            // in the system settings.
+            val answeredInstantly = SystemClock.elapsedRealtime() - permissionRequestedAt < 500
+            if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                (answeredInstantly || !shouldShowRequestPermissionRationale(WATCH_NEXT_PERMISSION))) {
+                openAppDetailsSettings()
+            }
+            pendingPermissionResult?.success(granted)
             pendingPermissionResult = null
         }
     }
@@ -268,6 +316,13 @@ class MainActivity : FlutterActivity() {
         false
     }
 
+    private fun openAppDetailsSettings() = try {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                .addFlags(FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        // no settings screen to show
+    }
+
     private fun hasWatchNextPermission() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
         checkSelfPermission(WATCH_NEXT_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
@@ -278,6 +333,7 @@ class MainActivity : FlutterActivity() {
         }
         pendingPermissionResult?.success(false)
         pendingPermissionResult = result
+        permissionRequestedAt = SystemClock.elapsedRealtime()
         requestPermissions(arrayOf(WATCH_NEXT_PERMISSION), WATCH_NEXT_PERMISSION_REQUEST)
     }
 

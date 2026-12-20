@@ -19,6 +19,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flauncher/widgets/right_panel_dialog.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
+import 'package:flauncher/widgets/settings/bluetooth_panel_page.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
 import 'package:flauncher/widgets/settings/category_panel_page.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
@@ -66,6 +67,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     return MaterialPageRoute(builder: (_) => GradientPanelPage());
                   case ApplicationsPanelPage.routeName:
                     return MaterialPageRoute(builder: (_) => ApplicationsPanelPage());
+                  case BluetoothPanelPage.routeName:
+                    return MaterialPageRoute(builder: (_) => BluetoothPanelPage());
                   case CategoriesPanelPage.routeName:
                     return MaterialPageRoute(builder: (_) => CategoriesPanelPage());
                   case CategoryPanelPage.routeName:

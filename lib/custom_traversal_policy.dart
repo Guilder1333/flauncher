@@ -2,6 +2,29 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+/// Debug label of the focus node that wraps the top bar (settings button), see [RowByRowTraversalPolicy].
+const String topBarFocusLabel = "FLauncher top bar";
+
+// The state lives outside of the policy because the policy is recreated whenever the launcher rebuilds.
+final Expando<FocusNode> _lastFocusedInRow = Expando<FocusNode>();
+FocusNode? _lastFocusedBeforeTopBar;
+
+/// The horizontally scrolling row (category) the [node] belongs to, if any.
+ScrollableState? _rowOf(FocusNode node) {
+  final context = node.context;
+  if (context == null) {
+    return null;
+  }
+  final scrollable = Scrollable.maybeOf(context);
+  if (scrollable == null) {
+    return null;
+  }
+  final axis = scrollable.axisDirection;
+  return axis == AxisDirection.left || axis == AxisDirection.right ? scrollable : null;
+}
+
+bool _isInTopBar(FocusNode node) => node.ancestors.any((ancestor) => ancestor.debugLabel == topBarFocusLabel);
+
 /// This traversal policy manage the up and down direction to be totally
 /// predictable.
 /// Going up or down will always go to the next or previous row. All other
@@ -19,13 +42,55 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy with DirectionalFocus
     }
 
     NodeSearcher searcher = NodeSearcher(direction);
+    final fromTopBar = _isInTopBar(currentNode);
+    if (!fromTopBar) {
+      final row = _rowOf(currentNode);
+      if (row != null) {
+        _lastFocusedInRow[row] = currentNode;
+      }
+    }
+    // Coming back from the top bar returns to where the focus was, instead of scrolling to the row below it.
+    if (direction == TraversalDirection.down && fromTopBar) {
+      final previous = _lastFocusedBeforeTopBar;
+      if (previous != null && previous.context != null && nodes.contains(previous)) {
+        previous.requestFocus();
+        return true;
+      }
+    }
+    // The top bar is pinned to the screen while the rows scroll: once the row above is scrolled off the screen the top
+    // bar would look like the nearest thing above it. Going up from the content must reach the row above (which then
+    // scrolls into view), the top bar is only reached from the first row.
+    if (direction == TraversalDirection.up && !_isInTopBar(currentNode)) {
+      final rowCandidates = searcher.findCandidates(nodes.where((node) => !_isInTopBar(node)).toList(), currentNode);
+      if (rowCandidates.isNotEmpty) {
+        _focusRemembered(nodes, searcher.findBestFocusNode(rowCandidates, currentNode), direction);
+        return true;
+      }
+    }
     List<CandidateNode> candidates = searcher.findCandidates(nodes, currentNode);
     if (candidates.isEmpty) {
       return super.inDirection(currentNode, direction);
     }
     FocusNode nextNode = searcher.findBestFocusNode(candidates, currentNode);
-    nextNode.requestFocus();
+    if (!fromTopBar && _isInTopBar(nextNode)) {
+      _lastFocusedBeforeTopBar = currentNode;
+    }
+    _focusRemembered(nodes, nextNode, direction);
     return true;
+  }
+
+  /// Focuses [best], or the card that was last focused in the same row when moving between rows, so that every row
+  /// keeps its position.
+  void _focusRemembered(List<FocusNode> nodes, FocusNode best, TraversalDirection direction) {
+    if (direction == TraversalDirection.up || direction == TraversalDirection.down) {
+      final row = _rowOf(best);
+      final remembered = row == null ? null : _lastFocusedInRow[row];
+      if (remembered != null && remembered.context != null && nodes.contains(remembered)) {
+        remembered.requestFocus();
+        return;
+      }
+    }
+    best.requestFocus();
   }
 }
 
