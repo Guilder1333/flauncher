@@ -60,7 +60,7 @@ void main() {
     await mockNetworkImagesFor(() async {
       final wallpaperService = MockWallpaperService();
       when(wallpaperService.searchFromWallhaven(["cat"])).thenAnswer((_) async => [_wallpaper]);
-      when(wallpaperService.setFromWallhaven(_wallpaper)).thenAnswer((_) async {});
+      when(wallpaperService.setFromWallhaven(_wallpaper, tags: anyNamed("tags"))).thenAnswer((_) async {});
 
       await _pumpWidgetWithProviders(tester, wallpaperService);
       await tester.enterText(find.byType(TextField), "cat");
@@ -71,7 +71,7 @@ void main() {
       expect(find.text("3840x2160"), findsOneWidget);
       await tester.tap(find.byType(InkWell).last);
       await tester.pumpAndSettle();
-      verify(wallpaperService.setFromWallhaven(_wallpaper));
+      verify(wallpaperService.setFromWallhaven(_wallpaper, tags: anyNamed("tags")));
     });
   });
 

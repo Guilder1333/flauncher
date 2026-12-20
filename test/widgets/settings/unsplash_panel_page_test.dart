@@ -73,7 +73,7 @@ void main() {
       expect(find.text("Username"), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      verify(wallpaperService.setFromUnsplash(photo));
+      verify(wallpaperService.setFromUnsplash(photo, query: anyNamed("query")));
     });
   });
 }

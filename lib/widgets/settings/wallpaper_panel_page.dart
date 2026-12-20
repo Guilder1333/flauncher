@@ -102,6 +102,24 @@ class WallpaperPanelPage extends StatelessWidget {
           },
         ),
         Spacer(),
+        Consumer<SettingsService>(
+          builder: (context, settingsService, _) {
+            final source = settingsService.wallpaperSource;
+            final available = source != null;
+            return CheckboxListTile(
+              contentPadding: EdgeInsets.symmetric(horizontal: 8),
+              dense: true,
+              value: available && settingsService.dailyWallpaperEnabled,
+              onChanged: available ? (value) => settingsService.setDailyWallpaperEnabled(value ?? false) : null,
+              title: Text("Change wallpaper every day"),
+              subtitle: Text(
+                available
+                    ? "A random one from ${source == "unsplash" ? "Unsplash" : "Wallhaven"}: ${settingsService.wallpaperQuery}"
+                    : "Pick a wallpaper from Unsplash or Wallhaven first.",
+              ),
+            );
+          },
+        ),
         Selector<SettingsService, String?>(
           selector: (_, settingsService) => settingsService.wallhavenLink,
           builder: (context, link, _) => link == null

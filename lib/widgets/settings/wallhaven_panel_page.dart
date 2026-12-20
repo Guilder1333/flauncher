@@ -109,7 +109,8 @@ class _WallhavenPanelPageState extends State<WallhavenPanelPage> {
 
   Future<void> _random() => _run(() => context.read<WallpaperService>().randomFromWallhaven(_tags));
 
-  Future<void> _set(Wallpaper wallpaper) => _run(() => context.read<WallpaperService>().setFromWallhaven(wallpaper));
+  Future<void> _set(Wallpaper wallpaper) =>
+      _run(() => context.read<WallpaperService>().setFromWallhaven(wallpaper, tags: _tags));
 
   Future<void> _run(Future<void> Function() action) async {
     if (!_enabled) {
