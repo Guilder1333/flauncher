@@ -33,6 +33,24 @@ class ApplicationsPanelPage extends StatefulWidget {
 
 class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
   String _title = "TV Applications";
+  bool _refreshing = false;
+
+  Future<void> _refreshImages() async {
+    final appsService = context.read<AppsService>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _refreshing = true);
+    String message;
+    try {
+      await appsService.refreshApplicationImages();
+      message = "Application images refreshed";
+    } catch (_) {
+      message = "Unable to refresh application images";
+    }
+    if (mounted) {
+      setState(() => _refreshing = false);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -41,30 +59,50 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
           children: [
             Text(_title, style: Theme.of(context).textTheme.titleLarge),
             Divider(),
-            Material(
-              type: MaterialType.transparency,
-              child: TabBar(
-                onTap: (index) {
-                  switch (index) {
-                    case 0:
-                      setState(() => {_title = "TV Applications"});
-                      break;
-                    case 1:
-                      setState(() => {_title = "Non-TV Applications"});
-                      break;
-                    case 2:
-                      setState(() => {_title = "Hidden Applications"});
-                      break;
-                    default:
-                      throw ArgumentError.value(index, "index");
-                  }
-                },
-                tabs: [
-                  Tab(icon: Icon(Icons.tv)),
-                  Tab(icon: Icon(Icons.android)),
-                  Tab(icon: Icon(Icons.visibility_off_outlined)),
-                ],
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: TabBar(
+                      onTap: (index) {
+                        switch (index) {
+                          case 0:
+                            setState(() => {_title = "TV Applications"});
+                            break;
+                          case 1:
+                            setState(() => {_title = "Non-TV Applications"});
+                            break;
+                          case 2:
+                            setState(() => {_title = "Hidden Applications"});
+                            break;
+                          default:
+                            throw ArgumentError.value(index, "index");
+                        }
+                      },
+                      tabs: [
+                        Tab(icon: Icon(Icons.tv)),
+                        Tab(icon: Icon(Icons.android)),
+                        Tab(icon: Icon(Icons.visibility_off_outlined)),
+                      ],
+                    ),
+                  ),
+                ),
+                _refreshing
+                    ? Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : Material(
+                        type: MaterialType.transparency,
+                        child: IconButton(
+                          splashRadius: 20,
+                          tooltip: "Refresh application images",
+                          icon: Icon(Icons.refresh),
+                          onPressed: _refreshImages,
+                        ),
+                      ),
+              ],
             ),
             SizedBox(height: 8),
             Expanded(child: TabBarView(children: [_TVTab(), _SideloadedTab(), _HiddenTab()])),

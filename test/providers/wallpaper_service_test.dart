@@ -16,11 +16,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/unsplash_service.dart';
 import 'package:flauncher/wallhaven_service.dart';
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mockito/mockito.dart';
@@ -136,6 +140,106 @@ void main() {
     verify(unsplashService.downloadPhoto(photo));
     verify(settingsService.setUnsplashAuthor('{"username":"John Doe","link":"http://localhost/@author"}'));
     expect(wallpaperService.wallpaperBytes, [0x01]);
+  });
+
+  group("scaling to the screen", () {
+    late TestWidgetsFlutterBinding binding;
+    setUp(() {
+      binding = TestWidgetsFlutterBinding.ensureInitialized();
+      binding.window.physicalSizeTestValue = Size(1920, 1080);
+      binding.window.devicePixelRatioTestValue = 1.0;
+    });
+    tearDown(() {
+      binding.window.clearPhysicalSizeTestValue();
+      binding.window.clearDevicePixelRatioTestValue();
+      final file = File("./wallpaper");
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
+    });
+
+    test("a picked wallpaper is scaled to the screen size before being stored", () async {
+      final pickedFile = _MockXFile();
+      when(pickedFile.readAsBytes()).thenAnswer((_) => Future.value(Uint8List.fromList([1, 1, 1])));
+      final imagePicker = _MockImagePicker();
+      final channel = MockFLauncherChannel();
+      when(imagePicker.pickImage(source: ImageSource.gallery)).thenAnswer((_) => Future.value(pickedFile));
+      when(channel.checkForGetContentAvailability()).thenAnswer((_) => Future.value(true));
+      when(channel.scaleImage(any, any, any)).thenAnswer((_) => Future.value(Uint8List.fromList([2])));
+      final wallpaperService = WallpaperService(imagePicker, channel, MockUnsplashService(), MockWallhavenService())
+        ..settingsService = MockSettingsService();
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.pickWallpaper();
+
+      verify(channel.scaleImage(Uint8List.fromList([1, 1, 1]), 1920, 1080));
+      expect(wallpaperService.wallpaperBytes, [2]);
+      expect(File("./wallpaper").readAsBytesSync(), [2]);
+    });
+
+    test("the original is kept when it is not larger than the screen", () async {
+      final unsplashService = MockUnsplashService();
+      final channel = MockFLauncherChannel();
+      final photo = Photo("id", "John Doe", Uri.parse("http://localhost/s.jpg"), Uri.parse("http://localhost/r.jpg"),
+          Uri.parse("http://localhost/@author"));
+      when(unsplashService.downloadPhoto(photo)).thenAnswer((_) => Future.value(Uint8List.fromList([1])));
+      when(channel.scaleImage(any, any, any)).thenAnswer((_) => Future.value(null));
+      final wallpaperService = WallpaperService(_MockImagePicker(), channel, unsplashService, MockWallhavenService())
+        ..settingsService = MockSettingsService();
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.setFromUnsplash(photo);
+
+      expect(wallpaperService.wallpaperBytes, [1]);
+      expect(File("./wallpaper").readAsBytesSync(), [1]);
+    });
+
+    test("the original is kept when scaling fails", () async {
+      final wallhavenService = MockWallhavenService();
+      final channel = MockFLauncherChannel();
+      final wallpaper = Wallpaper("id", "3840x2160", Uri.parse("http://localhost/t.jpg"),
+          Uri.parse("http://localhost/f.jpg"), Uri.parse("http://localhost/w/id"));
+      when(wallhavenService.downloadWallpaper(wallpaper)).thenAnswer((_) => Future.value(Uint8List.fromList([1])));
+      when(channel.scaleImage(any, any, any)).thenThrow(Exception("out of memory"));
+      final wallpaperService = WallpaperService(_MockImagePicker(), channel, MockUnsplashService(), wallhavenService)
+        ..settingsService = MockSettingsService();
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.setFromWallhaven(wallpaper);
+
+      expect(wallpaperService.wallpaperBytes, [1]);
+    });
+
+    test("a stored wallpaper larger than the screen is scaled once at startup", () async {
+      File("./wallpaper").writeAsBytesSync([1, 1, 1]);
+      final channel = MockFLauncherChannel();
+      when(channel.scaleImage(Uint8List.fromList([1, 1, 1]), 1920, 1080))
+          .thenAnswer((_) => Future.value(Uint8List.fromList([2])));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), channel, MockUnsplashService(), MockWallhavenService());
+
+      await untilCalled(channel.scaleImage(any, any, any));
+      for (var i = 0; i < 50 && wallpaperService.wallpaperBytes?.length != 1; i++) {
+        await Future<void>.delayed(Duration(milliseconds: 20));
+      }
+
+      expect(wallpaperService.wallpaperBytes, [2]);
+      expect(File("./wallpaper").readAsBytesSync(), [2]);
+    });
+
+    test("a stored wallpaper that is already small enough is left alone", () async {
+      File("./wallpaper").writeAsBytesSync([1, 1, 1]);
+      final channel = MockFLauncherChannel();
+      when(channel.scaleImage(any, any, any)).thenAnswer((_) => Future.value(null));
+      final wallpaperService =
+          WallpaperService(_MockImagePicker(), channel, MockUnsplashService(), MockWallhavenService());
+
+      await untilCalled(channel.scaleImage(any, any, any));
+      await Future<void>.delayed(Duration(milliseconds: 100));
+
+      expect(wallpaperService.wallpaperBytes, [1, 1, 1]);
+      expect(File("./wallpaper").readAsBytesSync(), [1, 1, 1]);
+    });
   });
 
   group("Wallhaven", () {

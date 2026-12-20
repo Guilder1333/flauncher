@@ -324,6 +324,14 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         returnValue: _i11.Future<List<dynamic>>.value(<dynamic>[]),
       ) as _i11.Future<List<dynamic>>);
   @override
+  _i11.Future<Map<String, dynamic>> getApplicationImages(List<String>? packageNames) => (super.noSuchMethod(
+        Invocation.method(
+          #getApplicationImages,
+          [packageNames],
+        ),
+        returnValue: _i11.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i11.Future<Map<String, dynamic>>);
+  @override
   _i11.Future<bool> applicationExists(String? packageName) => (super.noSuchMethod(
         Invocation.method(
           #applicationExists,
@@ -429,6 +437,23 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         Invocation.method(
           #loadImage,
           [uri],
+        ),
+        returnValue: _i11.Future<_i12.Uint8List?>.value(),
+      ) as _i11.Future<_i12.Uint8List?>);
+  @override
+  _i11.Future<_i12.Uint8List?> scaleImage(
+    _i12.Uint8List? bytes,
+    int? width,
+    int? height,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #scaleImage,
+          [
+            bytes,
+            width,
+            height,
+          ],
         ),
         returnValue: _i11.Future<_i12.Uint8List?>.value(),
       ) as _i11.Future<_i12.Uint8List?>);
@@ -603,6 +628,15 @@ class MockAppsService extends _i1.Mock implements _i16.AppsService {
         Invocation.getter(#hasListeners),
         returnValue: false,
       ) as bool);
+  @override
+  _i11.Future<void> refreshApplicationImages() => (super.noSuchMethod(
+        Invocation.method(
+          #refreshApplicationImages,
+          [],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
   @override
   _i11.Future<void> launchApp(_i8.App? app) => (super.noSuchMethod(
         Invocation.method(
@@ -2600,6 +2634,14 @@ class MockFLauncherDatabase extends _i1.Mock implements _i8.FLauncherDatabase {
         ),
         returnValue: _i11.Future<List<_i8.App>>.value(<_i8.App>[]),
       ) as _i11.Future<List<_i8.App>>);
+  @override
+  _i11.Future<List<_i8.AppSummary>> listApplicationSummaries() => (super.noSuchMethod(
+        Invocation.method(
+          #listApplicationSummaries,
+          [],
+        ),
+        returnValue: _i11.Future<List<_i8.AppSummary>>.value(<_i8.AppSummary>[]),
+      ) as _i11.Future<List<_i8.AppSummary>>);
   @override
   _i11.Future<void> persistApps(List<_i8.AppsCompanion>? applications) => (super.noSuchMethod(
         Invocation.method(

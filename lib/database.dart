@@ -74,6 +74,16 @@ class AppsCategories extends Table {
   Set<Column> get primaryKey => {categoryId, appPackageName};
 }
 
+/// What identifies an app without its (large) images, used to detect what changed since the last run.
+class AppSummary {
+  final String packageName;
+  final String name;
+  final String version;
+  final bool sideloaded;
+
+  const AppSummary(this.packageName, this.name, this.version, this.sideloaded);
+}
+
 class CategoryWithApps {
   final Category category;
   final List<App> applications;
@@ -136,6 +146,19 @@ class FLauncherDatabase extends _$FLauncherDatabase {
 
   Future<List<App>> listApplications() =>
       (select(apps)..orderBy([(expr) => OrderingTerm.asc(expr.name.lower())])).get();
+
+  /// Lists the apps without reading their banner and icon.
+  Future<List<AppSummary>> listApplicationSummaries() async {
+    final query = selectOnly(apps)..addColumns([apps.packageName, apps.name, apps.version, apps.sideloaded]);
+    return (await query.get())
+        .map((row) => AppSummary(
+              row.read(apps.packageName)!,
+              row.read(apps.name)!,
+              row.read(apps.version)!,
+              row.read(apps.sideloaded)!,
+            ))
+        .toList();
+  }
 
   Future<void> persistApps(List<AppsCompanion> applications) =>
       batch((batch) => batch.insertAllOnConflictUpdate(apps, applications));
@@ -215,5 +238,6 @@ class FLauncherDatabase extends _$FLauncherDatabase {
 DatabaseConnection connect() => DatabaseConnection.delayed(() async {
       final dbFolder = await getApplicationDocumentsDirectory();
       final file = File(path.join(dbFolder.path, 'db.sqlite'));
-      return DatabaseConnection(NativeDatabase(file, logStatements: kDebugMode));
+      // In a background isolate: the queries and the large image writes must not compete with the UI thread
+      return DatabaseConnection(NativeDatabase.createInBackground(file, logStatements: kDebugMode));
     }());

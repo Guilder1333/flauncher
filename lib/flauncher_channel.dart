@@ -26,6 +26,10 @@ class FLauncherChannel {
 
   Future<List<dynamic>> getApplications() async => (await _methodChannel.invokeListMethod('getApplications'))!;
 
+  /// Banner and icon of the given packages: { packageName: { "banner": bytes?, "icon": bytes? } }
+  Future<Map<String, dynamic>> getApplicationImages(List<String> packageNames) async =>
+      (await _methodChannel.invokeMapMethod<String, dynamic>('getApplicationImages', packageNames))!;
+
   Future<bool> applicationExists(String packageName) async =>
       await _methodChannel.invokeMethod('applicationExists', packageName);
 
@@ -55,6 +59,11 @@ class FLauncherChannel {
       await _methodChannel.invokeMethod('launchWatchNextProgram', intentUri);
 
   Future<Uint8List?> loadImage(String uri) async => await _methodChannel.invokeMethod('loadImage', uri);
+
+  /// Scales the image down so it covers exactly [width] x [height] (centre-cropped), null when it is not larger or
+  /// cannot be decoded.
+  Future<Uint8List?> scaleImage(Uint8List bytes, int width, int height) async =>
+      await _methodChannel.invokeMethod('scaleImage', {"bytes": bytes, "width": width, "height": height});
 
   void addAppsChangedListener(void Function(Map<dynamic, dynamic>) listener) =>
       _eventChannel.receiveBroadcastStream().listen((event) => listener(event));
