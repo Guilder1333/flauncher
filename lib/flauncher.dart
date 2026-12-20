@@ -22,6 +22,7 @@ import 'dart:ui';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/startup_trace.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/category_row.dart';
@@ -46,9 +47,16 @@ class FLauncher extends StatelessWidget {
               body: Padding(
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Consumer<AppsService>(
-                  builder: (context, appsService, _) => appsService.initialized
-                      ? SingleChildScrollView(child: _categories(appsService.categoriesWithApps))
-                      : _emptyState(context),
+                  builder: (context, appsService, _) {
+                    if (appsService.initialized) {
+                      StartupTrace.once("home screen built with apps");
+                      WidgetsBinding.instance
+                          .addPostFrameCallback((_) => StartupTrace.once("home screen frame with apps"));
+                    }
+                    return appsService.initialized
+                        ? SingleChildScrollView(child: _categories(appsService.categoriesWithApps))
+                        : _emptyState(context);
+                  },
                 ),
               ),
             ),

@@ -28,6 +28,7 @@ import android.graphics.drawable.Drawable
 import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.os.UserHandle
 import android.util.Log
 import android.provider.Settings
@@ -59,7 +60,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
-                "getApplications" -> result.success(getApplications())
+                "getApplications" -> result.success(traced("getApplications") { getApplications() })
                 "getApplicationImages" -> getApplicationImages(call.arguments as List<String>, result)
                 "applicationExists" -> result.success(applicationExists(call.arguments as String))
                 "launchApp" -> result.success(launchApp(call.arguments as String))
@@ -149,6 +150,7 @@ class MainActivity : FlutterActivity() {
     private fun getApplicationImages(packageNames: List<String>, result: MethodChannel.Result) {
         imageExecutor.execute {
             try {
+                val started = SystemClock.elapsedRealtime()
                 val tvActivitiesInfo = queryIntentActivities(false)
                 val nonTvActivitiesInfo = queryIntentActivities(true)
                     .filter { nonTvActivityInfo -> !tvActivitiesInfo.any { it.packageName == nonTvActivityInfo.packageName } }
@@ -163,6 +165,7 @@ class MainActivity : FlutterActivity() {
                         )
                     }
                 }
+                traceLog("getApplicationImages: ${images.size} apps in ${SystemClock.elapsedRealtime() - started} ms (background thread)")
                 runOnUiThread { result.success(images) }
             } catch (e: Exception) {
                 runOnUiThread { result.error("IMAGES_ERROR", e.message, null) }
@@ -196,6 +199,22 @@ class MainActivity : FlutterActivity() {
             .queryIntentActivities(Intent(ACTION_MAIN, null)
                     .addCategory(if (sideloaded) CATEGORY_LAUNCHER else CATEGORY_LEANBACK_LAUNCHER), 0)
             .map(ResolveInfo::activityInfo)
+
+    // Temporary debug-only timing, see StartupTrace in Dart
+    private fun traceLog(message: String) {
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            Log.d("STARTUP", message)
+        }
+    }
+
+    private fun <T> traced(label: String, block: () -> T): T {
+        val started = SystemClock.elapsedRealtime()
+        try {
+            return block()
+        } finally {
+            traceLog("$label took ${SystemClock.elapsedRealtime() - started} ms (platform thread)")
+        }
+    }
 
     private fun buildAppMetadata(activityInfo: ActivityInfo, sideloaded: Boolean): Map<String, Serializable?> = mapOf(
             "name" to activityInfo.loadLabel(packageManager).toString(),

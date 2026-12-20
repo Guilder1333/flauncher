@@ -34,12 +34,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'flauncher_app.dart';
+import 'startup_trace.dart';
 
 Future<void> main() async {
+  StartupTrace.begin();
   WidgetsFlutterBinding.ensureInitialized();
   Paint.enableDithering = true;
 
-  await Firebase.initializeApp();
+  await StartupTrace.measure("Firebase.initializeApp", () => Firebase.initializeApp());
   final firebaseCrashlytics = FirebaseCrashlytics.instance;
 
   FlutterError.onError = firebaseCrashlytics.recordFlutterError;
@@ -50,13 +52,15 @@ Future<void> main() async {
 
   runZonedGuarded<void>(() async {
     final firebaseAnalytics = FirebaseAnalytics.instance;
-    final sharedPreferences = await SharedPreferences.getInstance();
+    final sharedPreferences = await StartupTrace.measure("SharedPreferences", () => SharedPreferences.getInstance());
     final imagePicker = ImagePicker();
     final fLauncherChannel = FLauncherChannel();
-    final remoteConfig = await _initFirebaseRemoteConfig();
+    final remoteConfig = await StartupTrace.measure("Remote Config init", _initFirebaseRemoteConfig);
     final fLauncherDatabase = FLauncherDatabase(connect());
     final unsplashService = UnsplashService(Client(), remoteConfig.getString("unsplash_access_key"));
     final wallhavenService = WallhavenService(Client(), () => remoteConfig.getString("wallhaven_key"));
+    StartupTrace.mark("runApp");
+    WidgetsBinding.instance.addPostFrameCallback((_) => StartupTrace.once("first frame"));
     runApp(
       FLauncherApp(
         sharedPreferences,
