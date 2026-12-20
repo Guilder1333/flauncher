@@ -22,6 +22,7 @@ import 'dart:collection';
 import 'package:drift/drift.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/startup_trace.dart';
 import 'package:flutter/foundation.dart' hide Category;
 
 class AppsService extends ChangeNotifier {
@@ -46,16 +47,18 @@ class AppsService extends ChangeNotifier {
 
   Future<void> _init() async {
     // Show what was known at the last run right away, the system is checked for changes afterwards
-    await _loadState();
+    await StartupTrace.measure("AppsService: load cached state", _loadState);
     if (!_database.wasCreated && _categoriesWithApps.isNotEmpty) {
       _initialized = true;
       notifyListeners();
+      StartupTrace.mark(
+          "AppsService: cached state published (${_categoriesWithApps.length} categories, ${_applications.length} apps)");
     }
-    await _refreshState(shouldNotifyListeners: false);
+    await StartupTrace.measure("AppsService: refresh from system", () => _refreshState(shouldNotifyListeners: false));
     if (_database.wasCreated) {
-      await _initDefaultCategories();
+      await StartupTrace.measure("AppsService: default categories", _initDefaultCategories);
     }
-    await _ensureWatchNextCategory();
+    await StartupTrace.measure("AppsService: ensure Watch Next category", _ensureWatchNextCategory);
     _fLauncherChannel.addAppsChangedListener((event) async {
       switch (event["action"]) {
         case "PACKAGE_ADDED":
@@ -75,6 +78,7 @@ class AppsService extends ChangeNotifier {
     });
     _initialized = true;
     notifyListeners();
+    StartupTrace.mark("AppsService: initialised");
   }
 
   /// [images] overrides the images of [data], when null the images of [data] are used if present. Without any images,
@@ -145,8 +149,12 @@ class AppsService extends ChangeNotifier {
   Future<bool> _refreshState({bool shouldNotifyListeners = true}) async {
     var changed = false;
     await _database.transaction(() async {
-      final appsFromSystem = await _fLauncherChannel.getApplications();
-      final knownApps = {for (final app in await _database.listApplicationSummaries()) app.packageName: app};
+      final appsFromSystem = await StartupTrace.measure("  channel.getApplications", _fLauncherChannel.getApplications);
+      final knownApps = {
+        for (final app
+            in await StartupTrace.measure("  db.listApplicationSummaries", _database.listApplicationSummaries))
+          app.packageName: app
+      };
 
       final systemPackageNames = appsFromSystem.map((app) => app["packageName"] as String).toSet();
       final appsRemovedFromSystem = knownApps.keys.where((packageName) => !systemPackageNames.contains(packageName));
@@ -165,7 +173,8 @@ class AppsService extends ChangeNotifier {
       }
       final images = newOrUpdatedPackages.isEmpty
           ? <String, dynamic>{}
-          : await _fLauncherChannel.getApplicationImages(newOrUpdatedPackages);
+          : await StartupTrace.measure("  channel.getApplicationImages (${newOrUpdatedPackages.length} apps)",
+              () => _fLauncherChannel.getApplicationImages(newOrUpdatedPackages));
       final appsToPersist = changedApps
           .map((app) => _buildAppCompanion(app,
               images: newOrUpdatedPackages.contains(app["packageName"]) ? images[app["packageName"]] ?? {} : null))
@@ -179,7 +188,8 @@ class AppsService extends ChangeNotifier {
       });
 
       if (appsToPersist.isNotEmpty) {
-        await _database.persistApps(appsToPersist);
+        await StartupTrace.measure(
+            "  db.persistApps (${appsToPersist.length} apps)", () => _database.persistApps(appsToPersist));
       }
       if (uninstalledApplications.isNotEmpty) {
         await _database.deleteApps(uninstalledApplications);
@@ -187,7 +197,7 @@ class AppsService extends ChangeNotifier {
 
       changed = appsToPersist.isNotEmpty || uninstalledApplications.isNotEmpty;
       if (changed) {
-        await _loadState();
+        await StartupTrace.measure("  reload state after changes", _loadState);
       }
     });
     if (shouldNotifyListeners) {
