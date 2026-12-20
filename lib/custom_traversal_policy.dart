@@ -2,6 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+/// Debug label of the focus node that wraps the top bar (settings button), see [RowByRowTraversalPolicy].
+const String topBarFocusLabel = "FLauncher top bar";
+
+bool _isInTopBar(FocusNode node) => node.ancestors.any((ancestor) => ancestor.debugLabel == topBarFocusLabel);
+
 /// This traversal policy manage the up and down direction to be totally
 /// predictable.
 /// Going up or down will always go to the next or previous row. All other
@@ -19,6 +24,16 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy with DirectionalFocus
     }
 
     NodeSearcher searcher = NodeSearcher(direction);
+    // The top bar is pinned to the screen while the rows scroll: once the row above is scrolled off the screen the top
+    // bar would look like the nearest thing above it. Going up from the content must reach the row above (which then
+    // scrolls into view), the top bar is only reached from the first row.
+    if (direction == TraversalDirection.up && !_isInTopBar(currentNode)) {
+      final rowCandidates = searcher.findCandidates(nodes.where((node) => !_isInTopBar(node)).toList(), currentNode);
+      if (rowCandidates.isNotEmpty) {
+        searcher.findBestFocusNode(rowCandidates, currentNode).requestFocus();
+        return true;
+      }
+    }
     List<CandidateNode> candidates = searcher.findCandidates(nodes, currentNode);
     if (candidates.isEmpty) {
       return super.inDirection(currentNode, direction);
