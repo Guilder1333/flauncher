@@ -37,9 +37,15 @@ class FLauncherChannel {
 
   Future<void> openSettings() async => await _methodChannel.invokeMethod('openSettings');
 
-  /// Paired Bluetooth devices ({ name, address, type: audio | input | other }), null if they cannot be read.
+  /// Paired Bluetooth devices ({ name, address, type: audio | input | other, connected }), null if they cannot be read.
   Future<List<dynamic>?> getPairedBluetoothDevices() async =>
       await _methodChannel.invokeListMethod('getPairedBluetoothDevices');
+
+  Future<bool> connectBluetoothDevice(String address) async =>
+      await _methodChannel.invokeMethod('connectBluetoothDevice', address);
+
+  /// Opens the TV's own "Remotes & accessories" screen. False when the TV does not have it.
+  Future<bool> openAccessoriesSettings() async => await _methodChannel.invokeMethod('openAccessoriesSettings');
 
   Future<void> openBluetoothSettings() async => await _methodChannel.invokeMethod('openBluetoothSettings');
 

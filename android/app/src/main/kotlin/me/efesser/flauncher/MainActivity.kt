@@ -22,7 +22,10 @@ import android.Manifest
 import android.content.Intent
 import android.content.Intent.*
 import android.content.pm.*
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -45,6 +48,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.Serializable
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.Executors
 
 private const val METHOD_CHANNEL = "me.efesser.flauncher/method"
@@ -60,7 +65,7 @@ class MainActivity : FlutterActivity() {
     private val imageExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
     /** Paired Bluetooth devices, or null when they cannot be read (no adapter, or no permission on Android 12+). */
-    private fun getPairedBluetoothDevices(): List<Map<String, String>>? = try {
+    private fun getPairedBluetoothDevices(): List<Map<String, Any>>? = try {
         val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
         adapter?.bondedDevices?.map { device ->
             val type = when (device.bluetoothClass?.majorDeviceClass) {
@@ -68,10 +73,97 @@ class MainActivity : FlutterActivity() {
                 BluetoothClass.Device.Major.PERIPHERAL -> "input"
                 else -> "other"
             }
-            mapOf("name" to (device.name ?: device.address), "address" to device.address, "type" to type)
-        }?.sortedBy { it["name"]!!.lowercase() }
+            mapOf(
+                "name" to (device.name ?: device.address),
+                "address" to device.address,
+                "type" to type,
+                "connected" to isBluetoothDeviceConnected(device)
+            )
+        }?.sortedBy { (it["name"] as String).lowercase() }
     } catch (e: SecurityException) {
         null
+    }
+
+    // There is no public API to read the connection state or to connect a paired device: the hidden methods are
+    // called by reflection and may be refused by the system, in which case the device is shown as not connected.
+    private fun isBluetoothDeviceConnected(device: BluetoothDevice): Boolean = try {
+        device.javaClass.getMethod("isConnected").invoke(device) as Boolean
+    } catch (e: Throwable) {
+        false
+    }
+
+    /**
+     * Asks the system to connect a paired device: first with the hidden BluetoothDevice.connect(), then through the
+     * hidden connect(device) of the HID host, A2DP and headset profiles. Succeeds when any of them accepts the request;
+     * the connection itself is established asynchronously.
+     */
+    private fun connectBluetoothDevice(address: String, result: MethodChannel.Result) {
+        val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        val device = try {
+            adapter?.bondedDevices?.firstOrNull { it.address == address }
+        } catch (e: SecurityException) {
+            null
+        }
+        if (adapter == null || device == null) {
+            result.success(false)
+            return
+        }
+        try {
+            if (device.javaClass.getMethod("connect").invoke(device) as Boolean) {
+                result.success(true)
+                return
+            }
+        } catch (e: Throwable) {
+            Log.w("FLauncher", "BluetoothDevice.connect() unavailable: $e")
+        }
+        val profiles = listOf(4 /* HID_HOST */, BluetoothProfile.A2DP, BluetoothProfile.HEADSET)
+        val pending = AtomicInteger(profiles.size)
+        val accepted = AtomicBoolean(false)
+        val replied = AtomicBoolean(false)
+        fun finish() {
+            if (replied.compareAndSet(false, true)) {
+                result.success(accepted.get())
+            }
+        }
+        fun profileDone() {
+            if (pending.decrementAndGet() == 0) finish()
+        }
+        for (profile in profiles) {
+            val listener = object : BluetoothProfile.ServiceListener {
+                override fun onServiceConnected(p: Int, proxy: BluetoothProfile) {
+                    try {
+                        if (proxy.javaClass.getMethod("connect", BluetoothDevice::class.java).invoke(proxy, device) as Boolean) {
+                            accepted.set(true)
+                        }
+                    } catch (e: Throwable) {
+                        Log.w("FLauncher", "Profile $p connect unavailable: $e")
+                    } finally {
+                        adapter.closeProfileProxy(p, proxy)
+                        profileDone()
+                    }
+                }
+
+                override fun onServiceDisconnected(p: Int) {}
+            }
+            try {
+                if (!adapter.getProfileProxy(this, listener, profile)) profileDone()
+            } catch (e: Throwable) {
+                profileDone()
+            }
+        }
+        // do not wait forever for profiles that never answer
+        android.os.Handler(mainLooper).postDelayed({ finish() }, 5000)
+    }
+
+    /**
+     * The "Remotes & accessories" screen (paired devices, connect, pair), which the TV settings of some vendors
+     * (e.g. TCL) expose through this action. False when the TV does not have it.
+     */
+    private fun openAccessoriesSettings(): Boolean = try {
+        startActivity(Intent("com.android.tv.settings.ACCESSORIES_CONNECTED_DEVICES").addFlags(FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: Exception) {
+        false
     }
 
     // Not every Android TV handles the standard Bluetooth action: fall back to the TV pairing screen, then to settings.
@@ -102,6 +194,8 @@ class MainActivity : FlutterActivity() {
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
                 "getPairedBluetoothDevices" -> result.success(getPairedBluetoothDevices())
+                "connectBluetoothDevice" -> connectBluetoothDevice(call.arguments as String, result)
+                "openAccessoriesSettings" -> result.success(openAccessoriesSettings())
                 "openBluetoothSettings" -> result.success(openBluetoothSettings())
                 "openAppInfo" -> result.success(openAppInfo(call.arguments as String))
                 "uninstallApp" -> result.success(uninstallApp(call.arguments as String))

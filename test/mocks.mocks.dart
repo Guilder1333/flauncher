@@ -366,6 +366,22 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         returnValue: _i11.Future<List<dynamic>?>.value(),
       ) as _i11.Future<List<dynamic>?>);
   @override
+  _i11.Future<bool> connectBluetoothDevice(String? address) => (super.noSuchMethod(
+        Invocation.method(
+          #connectBluetoothDevice,
+          [address],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
+  _i11.Future<bool> openAccessoriesSettings() => (super.noSuchMethod(
+        Invocation.method(
+          #openAccessoriesSettings,
+          [],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(
           #openBluetoothSettings,
@@ -698,6 +714,22 @@ class MockAppsService extends _i1.Mock implements _i16.AppsService {
         ),
         returnValue: _i11.Future<List<_i16.PairedBluetoothDevice>?>.value(),
       ) as _i11.Future<List<_i16.PairedBluetoothDevice>?>);
+  @override
+  _i11.Future<bool> connectBluetoothDevice(String? address) => (super.noSuchMethod(
+        Invocation.method(
+          #connectBluetoothDevice,
+          [address],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
+  _i11.Future<bool> openAccessoriesSettings() => (super.noSuchMethod(
+        Invocation.method(
+          #openAccessoriesSettings,
+          [],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(

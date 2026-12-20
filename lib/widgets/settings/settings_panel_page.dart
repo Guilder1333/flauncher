@@ -90,7 +90,14 @@ class SettingsPanelPage extends StatelessWidget {
                     Text("Bluetooth devices", style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
-                onPressed: () => Navigator.of(context).pushNamed(BluetoothPanelPage.routeName),
+                onPressed: () async {
+                  // the TV's own screen does everything (list, connect, pair); the in-app page is the fallback
+                  final navigator = Navigator.of(context);
+                  final opened = await context.read<AppsService>().openAccessoriesSettings();
+                  if (!opened) {
+                    navigator.pushNamed(BluetoothPanelPage.routeName);
+                  }
+                },
               ),
               Divider(),
               SwitchListTile(

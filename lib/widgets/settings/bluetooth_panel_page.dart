@@ -48,7 +48,9 @@ class _BluetoothPanelPageState extends State<BluetoothPanelPage> with WidgetsBin
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      setState(() => _devices = context.read<AppsService>().getPairedBluetoothDevices());
+      setState(() {
+        _devices = context.read<AppsService>().getPairedBluetoothDevices();
+      });
     }
   }
 
@@ -96,12 +98,31 @@ class _BluetoothPanelPageState extends State<BluetoothPanelPage> with WidgetsBin
   Widget _device(PairedBluetoothDevice device) => EnsureVisible(
         key: Key(device.address),
         alignment: 0.5,
-        child: ListTile(
-          dense: true,
-          leading: Icon(_icon(device.type)),
-          title: Text(device.name, overflow: TextOverflow.ellipsis),
-          subtitle: Text(device.address),
-          onTap: () {},
+        child: TextButton(
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            minimumSize: Size.fromHeight(56),
+          ),
+          onPressed: () => _connect(device),
+          child: Row(
+            children: [
+              Icon(_icon(device.type)),
+              Container(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(device.name, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium),
+                    Text(
+                      device.connected ? "Connected" : device.address,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       );
 
@@ -113,6 +134,31 @@ class _BluetoothPanelPageState extends State<BluetoothPanelPage> with WidgetsBin
         return Icons.settings_remote;
       default:
         return Icons.bluetooth;
+    }
+  }
+
+  Future<void> _connect(PairedBluetoothDevice device) async {
+    final appsService = context.read<AppsService>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (device.connected) {
+      messenger.showSnackBar(SnackBar(content: Text("${device.name} is already connected.")));
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text("Connecting to ${device.name}...")));
+    final requested = await appsService.connectBluetoothDevice(device.address);
+    if (!requested) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(SnackBar(
+        content: Text("Could not connect to ${device.name}. Turn it on and in range, or use the system settings."),
+      ));
+      return;
+    }
+    // the connection is established asynchronously
+    await Future.delayed(Duration(seconds: 3));
+    if (mounted) {
+      setState(() {
+        _devices = appsService.getPairedBluetoothDevices();
+      });
     }
   }
 

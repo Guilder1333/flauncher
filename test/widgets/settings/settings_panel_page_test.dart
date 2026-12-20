@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
+import 'package:flauncher/widgets/settings/bluetooth_panel_page.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
 import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
 import 'package:flauncher/widgets/settings/settings_panel_page.dart';
@@ -119,6 +120,39 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     verify(appsService.openSettings());
+  });
+
+  Future<MockAppsService> _pressBluetoothDevices(WidgetTester tester, {required bool systemScreenAvailable}) async {
+    final settingsService = MockSettingsService();
+    final appsService = MockAppsService();
+    when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.appHighlightAnimationEnabled).thenReturn(false);
+    when(settingsService.crashReportsEnabled).thenReturn(false);
+    when(settingsService.analyticsEnabled).thenReturn(false);
+    when(appsService.openAccessoriesSettings()).thenAnswer((_) async => systemScreenAvailable);
+
+    await _pumpWidgetWithProviders(tester, settingsService, appsService);
+
+    for (int i = 0; i < 5; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    return appsService;
+  }
+
+  testWidgets("'Bluetooth devices' opens the TV's accessories screen when it exists", (tester) async {
+    final appsService = await _pressBluetoothDevices(tester, systemScreenAvailable: true);
+
+    verify(appsService.openAccessoriesSettings());
+    expect(find.byKey(Key("BluetoothPanelPage")), findsNothing);
+  });
+
+  testWidgets("'Bluetooth devices' falls back to the in-app page", (tester) async {
+    final appsService = await _pressBluetoothDevices(tester, systemScreenAvailable: false);
+
+    verify(appsService.openAccessoriesSettings());
+    expect(find.byKey(Key("BluetoothPanelPage")), findsOneWidget);
   });
 
   testWidgets("'Use 24-hour time format' toggle calls SettingsService", (tester) async {
@@ -240,6 +274,7 @@ Future<void> _pumpWidgetWithProviders(
           CategoriesPanelPage.routeName: (_) => Container(key: Key("CategoriesPanelPage")),
           WallpaperPanelPage.routeName: (_) => Container(key: Key("WallpaperPanelPage")),
           ApplicationsPanelPage.routeName: (_) => Container(key: Key("ApplicationsPanelPage")),
+          BluetoothPanelPage.routeName: (_) => Container(key: Key("BluetoothPanelPage")),
         },
         home: Material(child: SettingsPanelPage()),
       ),
