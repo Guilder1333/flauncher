@@ -238,5 +238,6 @@ class FLauncherDatabase extends _$FLauncherDatabase {
 DatabaseConnection connect() => DatabaseConnection.delayed(() async {
       final dbFolder = await getApplicationDocumentsDirectory();
       final file = File(path.join(dbFolder.path, 'db.sqlite'));
-      return DatabaseConnection(NativeDatabase(file, logStatements: kDebugMode));
+      // In a background isolate: the queries and the large image writes must not compete with the UI thread
+      return DatabaseConnection(NativeDatabase.createInBackground(file, logStatements: kDebugMode));
     }());
