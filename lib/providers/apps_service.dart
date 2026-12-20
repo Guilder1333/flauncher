@@ -42,6 +42,7 @@ class AppsService extends ChangeNotifier {
       .toList(growable: false);
 
   AppsService(this._fLauncherChannel, this._database) {
+    StartupTrace.mark("AppsService: constructed");
     _init();
   }
 

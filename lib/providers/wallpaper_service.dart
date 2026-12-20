@@ -20,6 +20,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flauncher/flauncher_channel.dart';
+import 'package:flauncher/startup_trace.dart';
 import 'package:flauncher/gradients.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/unsplash_service.dart';
@@ -52,12 +53,14 @@ class WallpaperService extends ChangeNotifier {
   }
 
   Future<void> _init() async {
+    StartupTrace.mark("WallpaperService: constructed");
     final directory = await getApplicationDocumentsDirectory();
     _wallpaperFile = File("${directory.path}/wallpaper");
     if (await _wallpaperFile.exists()) {
       _wallpaper = await _wallpaperFile.readAsBytes();
       notifyListeners();
     }
+    StartupTrace.mark("WallpaperService: wallpaper loaded (${_wallpaper?.length ?? 0} bytes)");
   }
 
   Future<void> pickWallpaper() async {

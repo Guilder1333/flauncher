@@ -19,6 +19,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flauncher/startup_trace.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
@@ -74,7 +75,12 @@ class FLauncherApp extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => MultiProvider(
+  Widget build(BuildContext context) {
+    StartupTrace.once("FLauncherApp.build");
+    return _buildApp(context);
+  }
+
+  Widget _buildApp(BuildContext context) => MultiProvider(
         providers: [
           ChangeNotifierProvider(
               create: (_) =>

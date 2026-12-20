@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/startup_trace.dart';
 import 'dart:typed_data';
 
 import 'package:flauncher/flauncher_channel.dart';
@@ -119,11 +120,13 @@ class WatchNextService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> refresh() async {
+    StartupTrace.mark("WatchNextService: refresh started");
     _permissionGranted = await _fLauncherChannel.hasWatchNextPermission();
     _programs = _permissionGranted
         ? (await _fLauncherChannel.getWatchNextPrograms()).map((map) => WatchNextProgram.fromMap(map)).toList()
         : [];
     notifyListeners();
+    StartupTrace.mark("WatchNextService: refreshed (${_programs.length} programs)");
   }
 
   Future<void> requestPermission() async {

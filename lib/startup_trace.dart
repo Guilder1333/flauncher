@@ -18,18 +18,20 @@
 
 import 'package:flutter/foundation.dart';
 
-/// Debug-only startup timing. Everything is a no-op in profile and release builds.
+/// Debug and profile only startup timing. Everything is a no-op in release builds.
+/// Profile builds are AOT compiled like release ones, their timings are the representative ones.
 ///
 /// Read it with: adb logcat | grep STARTUP
 /// Each line is "<ms since main()> ms | +<ms of the step> ms | <step>". The native side logs with the tag STARTUP.
 ///
 /// Temporary: delete this file and the StartupTrace calls once the startup has been analysed.
 class StartupTrace {
+  static const bool _enabled = kDebugMode || kProfileMode;
   static final Stopwatch _sinceMain = Stopwatch();
   static final Set<String> _marked = {};
 
   static void begin() {
-    if (kDebugMode) {
+    if (_enabled) {
       _sinceMain.start();
       _log("main() started");
     }
@@ -37,21 +39,21 @@ class StartupTrace {
 
   /// Logs that [label] happened now.
   static void mark(String label) {
-    if (kDebugMode) {
+    if (_enabled) {
       _log(label);
     }
   }
 
   /// Like [mark] but only the first time.
   static void once(String label) {
-    if (kDebugMode && _marked.add(label)) {
+    if (_enabled && _marked.add(label)) {
       _log(label);
     }
   }
 
   /// Runs [action] and logs how long it took.
   static Future<T> measure<T>(String label, Future<T> Function() action) async {
-    if (!kDebugMode) {
+    if (!_enabled) {
       return action();
     }
     final stopwatch = Stopwatch()..start();
