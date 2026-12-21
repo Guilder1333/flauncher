@@ -73,12 +73,22 @@ class _WallhavenPanelPageState extends State<WallhavenPanelPage> {
           TextButton(
             child: Row(
               children: [
-                Icon(Icons.sync),
+                Icon(Icons.image_outlined),
                 SizedBox(width: 8),
-                Text("Random wallpaper", style: Theme.of(context).textTheme.bodyMedium),
+                Text("Random wallpaper now", style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
-            onPressed: _random,
+            onPressed: () => _random(daily: false),
+          ),
+          TextButton(
+            child: Row(
+              children: [
+                Icon(Icons.update),
+                SizedBox(width: 8),
+                Text("New random one every day", style: Theme.of(context).textTheme.bodyMedium),
+              ],
+            ),
+            onPressed: () => _random(daily: true),
           ),
           SizedBox(height: 8),
           Expanded(
@@ -107,7 +117,8 @@ class _WallhavenPanelPageState extends State<WallhavenPanelPage> {
         }
       });
 
-  Future<void> _random() => _run(() => context.read<WallpaperService>().randomFromWallhaven(_tags));
+  Future<void> _random({required bool daily}) =>
+      _run(() => context.read<WallpaperService>().randomFromWallhaven(_tags, daily: daily));
 
   Future<void> _set(Wallpaper wallpaper) =>
       _run(() => context.read<WallpaperService>().setFromWallhaven(wallpaper, tags: _tags));

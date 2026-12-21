@@ -44,16 +44,28 @@ void main() {
     binding.platformDispatcher.textScaleFactorTestValue = 0.8;
   });
 
-  testWidgets("'Random wallpaper' calls WallpaperService with the tags", (tester) async {
+  testWidgets("'Random wallpaper now' calls WallpaperService with the tags", (tester) async {
     final wallpaperService = MockWallpaperService();
-    when(wallpaperService.randomFromWallhaven(any)).thenAnswer((_) async {});
+    when(wallpaperService.randomFromWallhaven(any, daily: anyNamed("daily"))).thenAnswer((_) async {});
 
     await _pumpWidgetWithProviders(tester, wallpaperService);
     await tester.enterText(find.byType(TextField), "black hole, space");
-    await tester.tap(find.text("Random wallpaper"));
+    await tester.tap(find.text("Random wallpaper now"));
     await tester.pumpAndSettle();
 
-    verify(wallpaperService.randomFromWallhaven(["black hole", "space"]));
+    verify(wallpaperService.randomFromWallhaven(["black hole", "space"], daily: false));
+  });
+
+  testWidgets("'New random one every day' calls WallpaperService with daily", (tester) async {
+    final wallpaperService = MockWallpaperService();
+    when(wallpaperService.randomFromWallhaven(any, daily: anyNamed("daily"))).thenAnswer((_) async {});
+
+    await _pumpWidgetWithProviders(tester, wallpaperService);
+    await tester.enterText(find.byType(TextField), "nature");
+    await tester.tap(find.text("New random one every day"));
+    await tester.pumpAndSettle();
+
+    verify(wallpaperService.randomFromWallhaven(["nature"], daily: true));
   });
 
   testWidgets("Searching shows results and calls WallpaperService on selection", (tester) async {
@@ -77,10 +89,10 @@ void main() {
 
   testWidgets("Shows a message when nothing matches", (tester) async {
     final wallpaperService = MockWallpaperService();
-    when(wallpaperService.randomFromWallhaven(any)).thenThrow(NoWallpapersFoundException());
+    when(wallpaperService.randomFromWallhaven(any, daily: anyNamed("daily"))).thenThrow(NoWallpapersFoundException());
 
     await _pumpWidgetWithProviders(tester, wallpaperService);
-    await tester.tap(find.text("Random wallpaper"));
+    await tester.tap(find.text("Random wallpaper now"));
     await tester.pumpAndSettle();
 
     expect(find.text("No wallpapers found for these tags."), findsOneWidget);
@@ -88,10 +100,10 @@ void main() {
 
   testWidgets("Shows a message when Wallhaven rejects the request", (tester) async {
     final wallpaperService = MockWallpaperService();
-    when(wallpaperService.randomFromWallhaven(any)).thenThrow(WallhavenException(429, ""));
+    when(wallpaperService.randomFromWallhaven(any, daily: anyNamed("daily"))).thenThrow(WallhavenException(429, ""));
 
     await _pumpWidgetWithProviders(tester, wallpaperService);
-    await tester.tap(find.text("Random wallpaper"));
+    await tester.tap(find.text("Random wallpaper now"));
     await tester.pumpAndSettle();
 
     expect(find.text("Too many requests, please try again in a minute."), findsOneWidget);

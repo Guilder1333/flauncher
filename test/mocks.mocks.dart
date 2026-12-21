@@ -556,10 +556,15 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
   @override
-  _i11.Future<void> randomFromUnsplash(String? query) => (super.noSuchMethod(
+  _i11.Future<void> randomFromUnsplash(
+    String? query, {
+    bool? daily = false,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #randomFromUnsplash,
           [query],
+          {#daily: daily},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
@@ -587,10 +592,15 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
   @override
-  _i11.Future<void> randomFromWallhaven(List<String>? tags) => (super.noSuchMethod(
+  _i11.Future<void> randomFromWallhaven(
+    List<String>? tags, {
+    bool? daily = false,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #randomFromWallhaven,
           [tags],
+          {#daily: daily},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),

@@ -143,6 +143,51 @@ void main() {
     expect(wallpaperService.wallpaperBytes, [0x01]);
   });
 
+  group("static or daily", () {
+    final photo = Photo("id", "John Doe", Uri.parse("http://localhost/s.jpg"), Uri.parse("http://localhost/r.jpg"),
+        Uri.parse("http://localhost/@author"));
+
+    Future<List<dynamic>> build() async {
+      final settingsService = MockSettingsService();
+      final unsplashService = MockUnsplashService();
+      when(unsplashService.randomPhoto(any)).thenAnswer((_) async => photo);
+      when(unsplashService.downloadPhoto(photo)).thenAnswer((_) async => Uint8List.fromList([1]));
+      final service =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), unsplashService, MockWallhavenService())
+            ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+      return [service, settingsService];
+    }
+
+    test("a random wallpaper stays, it turns the daily change off", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).randomFromUnsplash("space wallpaper");
+
+      verify((built[1] as MockSettingsService).setDailyWallpaperEnabled(false));
+      verifyNever((built[1] as MockSettingsService).setDailyWallpaperEnabled(true));
+    });
+
+    test("a random wallpaper every day turns the daily change on", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).randomFromUnsplash("space wallpaper", daily: true);
+
+      verifyInOrder([
+        (built[1] as MockSettingsService).setDailyWallpaperEnabled(false),
+        (built[1] as MockSettingsService).setDailyWallpaperEnabled(true),
+      ]);
+    });
+
+    test("a gradient turns the daily change off", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).setGradient(FLauncherGradients.greatWhale);
+
+      verify((built[1] as MockSettingsService).setDailyWallpaperEnabled(false));
+    });
+  });
+
   group("daily wallpaper", () {
     late MockSettingsService settingsService;
     late MockUnsplashService unsplashService;
@@ -177,6 +222,7 @@ void main() {
       expect(service.wallpaperBytes, [0x07]);
       verify(settingsService.setWallpaperOrigin("unsplash", "landscape wallpaper"));
       verify(settingsService.setDailyWallpaperLastChange(now));
+      verify(settingsService.setDailyWallpaperEnabled(true)); // and it stays on
     });
 
     test("uses the Wallhaven tags when the wallpaper comes from Wallhaven", () async {

@@ -97,9 +97,9 @@ class WallpaperService extends ChangeNotifier {
         return;
       }
       if (source == "unsplash") {
-        await randomFromUnsplash(query);
+        await randomFromUnsplash(query, daily: true);
       } else if (source == "wallhaven") {
-        await randomFromWallhaven(parseWallhavenTags(query));
+        await randomFromWallhaven(parseWallhavenTags(query), daily: true);
       }
     } catch (e) {
       debugPrint("Could not load the daily wallpaper: $e");
@@ -156,13 +156,18 @@ class WallpaperService extends ChangeNotifier {
       await _settingsService.setUnsplashAuthor(null);
       await _settingsService.setWallhavenLink(null);
       await _settingsService.setWallpaperOrigin(null, null);
+      await _settingsService.setDailyWallpaperEnabled(false);
       notifyListeners();
     }
   }
 
-  Future<void> randomFromUnsplash(String query) async {
+  /// A random photo for [query]; with [daily] a new one is loaded every day, otherwise this one stays.
+  Future<void> randomFromUnsplash(String query, {bool daily = false}) async {
     final photo = await _unsplashService.randomPhoto(query);
     await setFromUnsplash(photo, query: query);
+    if (daily) {
+      await _settingsService.setDailyWallpaperEnabled(true);
+    }
   }
 
   Future<List<Photo>> searchFromUnsplash(String query) => _unsplashService.searchPhotos(query);
@@ -175,12 +180,17 @@ class WallpaperService extends ChangeNotifier {
     await _settingsService
         .setUnsplashAuthor(jsonEncode({"username": photo.username, "link": photo.userLink.toString()}));
     await _rememberOrigin("unsplash", query);
+    await _settingsService.setDailyWallpaperEnabled(false);
     notifyListeners();
   }
 
-  Future<void> randomFromWallhaven(List<String> tags) async {
+  /// A random wallpaper for [tags]; with [daily] a new one is loaded every day, otherwise this one stays.
+  Future<void> randomFromWallhaven(List<String> tags, {bool daily = false}) async {
     final wallpaper = await _wallhavenService.randomWallpaper(tags);
     await setFromWallhaven(wallpaper, tags: tags);
+    if (daily) {
+      await _settingsService.setDailyWallpaperEnabled(true);
+    }
   }
 
   Future<List<Wallpaper>> searchFromWallhaven(List<String> tags) => _wallhavenService.searchWallpapers(tags);
@@ -192,6 +202,7 @@ class WallpaperService extends ChangeNotifier {
     await _settingsService.setUnsplashAuthor(null);
     await _settingsService.setWallhavenLink(wallpaper.url.toString());
     await _rememberOrigin("wallhaven", tags.join(", "));
+    await _settingsService.setDailyWallpaperEnabled(false);
     notifyListeners();
   }
 
@@ -203,6 +214,7 @@ class WallpaperService extends ChangeNotifier {
     _settingsService.setUnsplashAuthor(null);
     _settingsService.setWallhavenLink(null);
     _settingsService.setWallpaperOrigin(null, null);
+    _settingsService.setDailyWallpaperEnabled(false);
     _settingsService.setGradientUuid(fLauncherGradient.uuid);
     notifyListeners();
   }
