@@ -108,15 +108,15 @@ class WallpaperPanelPage extends StatelessWidget {
             if (source == null || !settingsService.dailyWallpaperEnabled) {
               return Container();
             }
-            // shown while it is on, to turn it off; it is turned on from the Unsplash and Wallhaven pages
-            return CheckboxListTile(
-              contentPadding: EdgeInsets.symmetric(horizontal: 8),
-              dense: true,
-              value: true,
-              onChanged: (_) => settingsService.setDailyWallpaperEnabled(false),
-              title: Text("New wallpaper every day"),
-              subtitle: Text(
-                "Random from ${source == "unsplash" ? "Unsplash" : "Wallhaven"}: ${settingsService.wallpaperQuery}",
+            // a note while it is on; it is turned on and off from the Unsplash and Wallhaven pages
+            final query = settingsService.wallpaperQuery ?? "";
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                "New random wallpaper every day from ${source == "unsplash" ? "Unsplash" : "Wallhaven"}"
+                "${query.isEmpty ? "" : ": $query"}",
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             );
           },

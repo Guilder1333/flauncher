@@ -67,10 +67,11 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
 
+    expect(find.textContaining("every day"), findsNothing);
     expect(find.byType(CheckboxListTile), findsNothing);
   });
 
-  testWidgets("the daily change is shown while it is on and can be turned off", (tester) async {
+  testWidgets("the daily change is noted while it is on", (tester) async {
     final settingsService = MockSettingsService();
     when(settingsService.unsplashEnabled).thenReturn(false);
     when(settingsService.wallhavenEnabled).thenReturn(false);
@@ -82,11 +83,23 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
 
-    expect(find.text("New wallpaper every day"), findsOneWidget);
-    expect(find.text("Random from Wallhaven: nature, space"), findsOneWidget);
-    await tester.tap(find.byType(CheckboxListTile));
-    await tester.pump();
-    verify(settingsService.setDailyWallpaperEnabled(false));
+    expect(find.text("New random wallpaper every day from Wallhaven: nature, space"), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNothing);
+  });
+
+  testWidgets("the daily change note has no dangling colon without tags", (tester) async {
+    final settingsService = MockSettingsService();
+    when(settingsService.unsplashEnabled).thenReturn(false);
+    when(settingsService.wallhavenEnabled).thenReturn(false);
+    when(settingsService.unsplashAuthor).thenReturn(null);
+    when(settingsService.wallhavenLink).thenReturn(null);
+    when(settingsService.wallpaperSource).thenReturn("wallhaven");
+    when(settingsService.wallpaperQuery).thenReturn("");
+    when(settingsService.dailyWallpaperEnabled).thenReturn(true);
+
+    await _pumpWidgetWithProviders(tester, settingsService, MockWallpaperService());
+
+    expect(find.text("New random wallpaper every day from Wallhaven"), findsOneWidget);
   });
 
   testWidgets("'Wallhaven' is hidden without API key", (tester) async {
