@@ -59,6 +59,7 @@ void main() {
 
       verify(imagePicker.pickImage(source: ImageSource.gallery));
       verify(settingsService.setUnsplashAuthor(null));
+      verify(settingsService.setWallpaperOrigin(null, null));
       expect(wallpaperService.wallpaperBytes, [0x01]);
     });
 
@@ -135,11 +136,147 @@ void main() {
       ..settingsService = settingsService;
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
-    await wallpaperService.setFromUnsplash(photo);
+    await wallpaperService.setFromUnsplash(photo, query: "test");
 
     verify(unsplashService.downloadPhoto(photo));
     verify(settingsService.setUnsplashAuthor('{"username":"John Doe","link":"http://localhost/@author"}'));
     expect(wallpaperService.wallpaperBytes, [0x01]);
+  });
+
+  group("static or daily", () {
+    final photo = Photo("id", "John Doe", Uri.parse("http://localhost/s.jpg"), Uri.parse("http://localhost/r.jpg"),
+        Uri.parse("http://localhost/@author"));
+
+    Future<List<dynamic>> build() async {
+      final settingsService = MockSettingsService();
+      final unsplashService = MockUnsplashService();
+      when(unsplashService.randomPhoto(any)).thenAnswer((_) async => photo);
+      when(unsplashService.downloadPhoto(photo)).thenAnswer((_) async => Uint8List.fromList([1]));
+      final service =
+          WallpaperService(_MockImagePicker(), MockFLauncherChannel(), unsplashService, MockWallhavenService())
+            ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+      return [service, settingsService];
+    }
+
+    test("a random wallpaper stays, it turns the daily change off", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).randomFromUnsplash("space wallpaper");
+
+      verify((built[1] as MockSettingsService).setDailyWallpaperEnabled(false));
+      verifyNever((built[1] as MockSettingsService).setDailyWallpaperEnabled(true));
+    });
+
+    test("a random wallpaper every day turns the daily change on", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).randomFromUnsplash("space wallpaper", daily: true);
+
+      verifyInOrder([
+        (built[1] as MockSettingsService).setDailyWallpaperEnabled(false),
+        (built[1] as MockSettingsService).setDailyWallpaperEnabled(true),
+      ]);
+    });
+
+    test("a gradient turns the daily change off", () async {
+      final built = await build();
+
+      await (built[0] as WallpaperService).setGradient(FLauncherGradients.greatWhale);
+
+      verify((built[1] as MockSettingsService).setDailyWallpaperEnabled(false));
+    });
+  });
+
+  group("daily wallpaper", () {
+    late MockSettingsService settingsService;
+    late MockUnsplashService unsplashService;
+    late MockWallhavenService wallhavenService;
+    final photo = Photo("id", "John Doe", Uri.parse("http://localhost/s.jpg"), Uri.parse("http://localhost/r.jpg"),
+        Uri.parse("http://localhost/@author"));
+    final now = DateTime(2024, 5, 10, 12);
+
+    Future<WallpaperService> build() async {
+      settingsService = MockSettingsService();
+      unsplashService = MockUnsplashService();
+      wallhavenService = MockWallhavenService();
+      when(settingsService.dailyWallpaperEnabled).thenReturn(true);
+      when(settingsService.wallpaperSource).thenReturn("unsplash");
+      when(settingsService.wallpaperQuery).thenReturn("landscape wallpaper");
+      when(settingsService.dailyWallpaperLastChange).thenReturn(now.subtract(Duration(hours: 25)));
+      when(unsplashService.randomPhoto(any)).thenAnswer((_) async => photo);
+      when(unsplashService.downloadPhoto(photo)).thenAnswer((_) async => Uint8List.fromList([0x07]));
+      final service = WallpaperService(_MockImagePicker(), MockFLauncherChannel(), unsplashService, wallhavenService,
+          clock: () => now)
+        ..settingsService = settingsService;
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+      return service;
+    }
+
+    test("loads a new random wallpaper once a day has passed", () async {
+      final service = await build();
+
+      await service.refreshDailyWallpaperIfDue();
+
+      verify(unsplashService.randomPhoto("landscape wallpaper"));
+      expect(service.wallpaperBytes, [0x07]);
+      verify(settingsService.setWallpaperOrigin("unsplash", "landscape wallpaper"));
+      verify(settingsService.setDailyWallpaperLastChange(now));
+      verify(settingsService.setDailyWallpaperEnabled(true)); // and it stays on
+    });
+
+    test("uses the Wallhaven tags when the wallpaper comes from Wallhaven", () async {
+      final service = await build();
+      when(settingsService.wallpaperSource).thenReturn("wallhaven");
+      when(settingsService.wallpaperQuery).thenReturn("nature, mountains");
+      final wallpaper = Wallpaper("id", "3840x2160", Uri.parse("http://localhost/t.jpg"),
+          Uri.parse("http://localhost/p"), Uri.parse("http://localhost/f.jpg"));
+      when(wallhavenService.randomWallpaper(any)).thenAnswer((_) async => wallpaper);
+      when(wallhavenService.downloadWallpaper(wallpaper)).thenAnswer((_) async => Uint8List.fromList([0x09]));
+
+      await service.refreshDailyWallpaperIfDue();
+
+      verify(wallhavenService.randomWallpaper(["nature", "mountains"]));
+      expect(service.wallpaperBytes, [0x09]);
+    });
+
+    test("does nothing before a day has passed", () async {
+      final service = await build();
+      when(settingsService.dailyWallpaperLastChange).thenReturn(now.subtract(Duration(hours: 23)));
+
+      await service.refreshDailyWallpaperIfDue();
+
+      verifyNever(unsplashService.randomPhoto(any));
+    });
+
+    test("does nothing when it is turned off", () async {
+      final service = await build();
+      when(settingsService.dailyWallpaperEnabled).thenReturn(false);
+
+      await service.refreshDailyWallpaperIfDue();
+
+      verifyNever(unsplashService.randomPhoto(any));
+    });
+
+    test("does nothing when the wallpaper is not from an online source", () async {
+      final service = await build();
+      when(settingsService.wallpaperSource).thenReturn(null);
+
+      await service.refreshDailyWallpaperIfDue();
+
+      verifyNever(unsplashService.randomPhoto(any));
+    });
+
+    test("a failure is ignored and tried again later", () async {
+      final service = await build();
+      when(unsplashService.randomPhoto(any)).thenThrow(Exception("offline"));
+
+      await service.refreshDailyWallpaperIfDue();
+      when(unsplashService.randomPhoto(any)).thenAnswer((_) async => photo);
+      await service.refreshDailyWallpaperIfDue();
+
+      expect(service.wallpaperBytes, [0x07]);
+    });
   });
 
   group("scaling to the screen", () {
@@ -188,7 +325,7 @@ void main() {
         ..settingsService = MockSettingsService();
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
-      await wallpaperService.setFromUnsplash(photo);
+      await wallpaperService.setFromUnsplash(photo, query: "test");
 
       expect(wallpaperService.wallpaperBytes, [1]);
       expect(File("./wallpaper").readAsBytesSync(), [1]);
@@ -205,7 +342,7 @@ void main() {
         ..settingsService = MockSettingsService();
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
-      await wallpaperService.setFromWallhaven(wallpaper);
+      await wallpaperService.setFromWallhaven(wallpaper, tags: ["test"]);
 
       expect(wallpaperService.wallpaperBytes, [1]);
     });
@@ -288,7 +425,7 @@ void main() {
             ..settingsService = settingsService;
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
-      await wallpaperService.setFromWallhaven(wallpaper);
+      await wallpaperService.setFromWallhaven(wallpaper, tags: ["test"]);
 
       verify(settingsService.setWallhavenLink("http://localhost/w/94x38z"));
       expect(wallpaperService.wallpaperBytes, [0x03]);
@@ -305,7 +442,7 @@ void main() {
             ..settingsService = settingsService;
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
-      await wallpaperService.setFromUnsplash(photo);
+      await wallpaperService.setFromUnsplash(photo, query: "test");
 
       verify(settingsService.setWallhavenLink(null));
     });
@@ -325,6 +462,7 @@ void main() {
     verify(settingsService.setGradientUuid(FLauncherGradients.greatWhale.uuid));
     verify(settingsService.setUnsplashAuthor(null));
     verify(settingsService.setWallhavenLink(null));
+    verify(settingsService.setWallpaperOrigin(null, null));
     expect(wallpaperService.wallpaperBytes, null);
   });
 

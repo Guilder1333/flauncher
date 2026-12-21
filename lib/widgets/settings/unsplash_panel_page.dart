@@ -20,6 +20,7 @@ import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/unsplash_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
+import 'package:flauncher/widgets/settings/wallpaper_mode_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -91,9 +92,16 @@ class _RandomTabState extends State<_RandomTab> {
                   autofocus: autofocus,
                   onTap: () async {
                     if (enabled) {
+                      final daily =
+                          await showDialog<bool>(context: context, builder: (_) => WallpaperModeDialog(title: text));
+                      if (daily == null || !mounted) {
+                        return;
+                      }
                       setState(() => enabled = false);
                       try {
-                        await context.read<WallpaperService>().randomFromUnsplash("${text.toLowerCase()} wallpaper");
+                        await context
+                            .read<WallpaperService>()
+                            .randomFromUnsplash("${text.toLowerCase()} wallpaper", daily: daily);
                       } finally {
                         setState(() => enabled = true);
                       }
@@ -134,6 +142,7 @@ class _SearchTab extends StatefulWidget {
 class _SearchTabState extends State<_SearchTab> {
   bool enabled = true;
   List<Photo> _searchResults = [];
+  String _query = "";
 
   @override
   Widget build(BuildContext context) => Column(
@@ -156,6 +165,7 @@ class _SearchTabState extends State<_SearchTab> {
                 decoration: InputDecoration(labelText: "Search", isDense: true),
                 keyboardType: TextInputType.text,
                 onSubmitted: (value) async {
+                  _query = value;
                   if (enabled) {
                     setState(() {
                       enabled = false;
@@ -209,7 +219,7 @@ class _SearchTabState extends State<_SearchTab> {
                           if (enabled) {
                             setState(() => enabled = false);
                             try {
-                              await context.read<WallpaperService>().setFromUnsplash(photo);
+                              await context.read<WallpaperService>().setFromUnsplash(photo, query: _query);
                             } finally {
                               setState(() => enabled = true);
                             }

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -36,6 +37,12 @@ class WallpaperService extends ChangeNotifier {
   final WallhavenService _wallhavenService;
   late SettingsService _settingsService;
 
+  final DateTime Function() _clock;
+  Timer? _firstCheckTimer;
+  Timer? _dailyTimer;
+  bool _refreshingDaily = false;
+  late final Future<void> _initialized;
+
   late final File _wallpaperFile;
   Uint8List? _wallpaper;
 
@@ -48,8 +55,62 @@ class WallpaperService extends ChangeNotifier {
 
   set settingsService(SettingsService settingsService) => _settingsService = settingsService;
 
-  WallpaperService(this._imagePicker, this._fLauncherChannel, this._unsplashService, this._wallhavenService) {
-    _init();
+  WallpaperService(
+    this._imagePicker,
+    this._fLauncherChannel,
+    this._unsplashService,
+    this._wallhavenService, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? (() => DateTime.now()) {
+    _initialized = _init();
+    // not at once, to keep the startup fast; the check is repeated, as the launcher stays open for days
+    _firstCheckTimer = Timer(Duration(seconds: 30), refreshDailyWallpaperIfDue);
+    _dailyTimer = Timer.periodic(Duration(minutes: 15), (_) => refreshDailyWallpaperIfDue());
+  }
+
+  @override
+  void dispose() {
+    _firstCheckTimer?.cancel();
+    _dailyTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Loads a new random wallpaper from the current online source when the daily change is on and a day has passed.
+  /// Failures (no network, rate limits) are ignored: it is tried again later.
+  Future<void> refreshDailyWallpaperIfDue() async {
+    if (_refreshingDaily) {
+      return;
+    }
+    _refreshingDaily = true;
+    try {
+      await _initialized;
+      if (!_settingsService.dailyWallpaperEnabled) {
+        return;
+      }
+      final source = _settingsService.wallpaperSource;
+      final query = _settingsService.wallpaperQuery;
+      if (source == null || query == null) {
+        return;
+      }
+      final lastChange = _settingsService.dailyWallpaperLastChange;
+      if (lastChange != null && _clock().difference(lastChange) < Duration(hours: 24)) {
+        return;
+      }
+      if (source == "unsplash") {
+        await randomFromUnsplash(query, daily: true);
+      } else if (source == "wallhaven") {
+        await randomFromWallhaven(parseWallhavenTags(query), daily: true);
+      }
+    } catch (e) {
+      debugPrint("Could not load the daily wallpaper: $e");
+    } finally {
+      _refreshingDaily = false;
+    }
+  }
+
+  Future<void> _rememberOrigin(String source, String query) async {
+    await _settingsService.setWallpaperOrigin(source, query);
+    await _settingsService.setDailyWallpaperLastChange(_clock());
   }
 
   Future<void> _init() async {
@@ -94,40 +155,54 @@ class WallpaperService extends ChangeNotifier {
       _wallpaper = bytes;
       await _settingsService.setUnsplashAuthor(null);
       await _settingsService.setWallhavenLink(null);
+      await _settingsService.setWallpaperOrigin(null, null);
+      await _settingsService.setDailyWallpaperEnabled(false);
       notifyListeners();
     }
   }
 
-  Future<void> randomFromUnsplash(String query) async {
+  /// A random photo for [query]; with [daily] a new one is loaded every day, otherwise this one stays.
+  Future<void> randomFromUnsplash(String query, {bool daily = false}) async {
     final photo = await _unsplashService.randomPhoto(query);
-    await setFromUnsplash(photo);
+    await setFromUnsplash(photo, query: query);
+    if (daily) {
+      await _settingsService.setDailyWallpaperEnabled(true);
+    }
   }
 
   Future<List<Photo>> searchFromUnsplash(String query) => _unsplashService.searchPhotos(query);
 
-  Future<void> setFromUnsplash(Photo photo) async {
+  Future<void> setFromUnsplash(Photo photo, {required String query}) async {
     final bytes = await _fitToScreen(await _unsplashService.downloadPhoto(photo));
     await _wallpaperFile.writeAsBytes(bytes);
     _wallpaper = bytes;
     await _settingsService.setWallhavenLink(null);
     await _settingsService
         .setUnsplashAuthor(jsonEncode({"username": photo.username, "link": photo.userLink.toString()}));
+    await _rememberOrigin("unsplash", query);
+    await _settingsService.setDailyWallpaperEnabled(false);
     notifyListeners();
   }
 
-  Future<void> randomFromWallhaven(List<String> tags) async {
+  /// A random wallpaper for [tags]; with [daily] a new one is loaded every day, otherwise this one stays.
+  Future<void> randomFromWallhaven(List<String> tags, {bool daily = false}) async {
     final wallpaper = await _wallhavenService.randomWallpaper(tags);
-    await setFromWallhaven(wallpaper);
+    await setFromWallhaven(wallpaper, tags: tags);
+    if (daily) {
+      await _settingsService.setDailyWallpaperEnabled(true);
+    }
   }
 
   Future<List<Wallpaper>> searchFromWallhaven(List<String> tags) => _wallhavenService.searchWallpapers(tags);
 
-  Future<void> setFromWallhaven(Wallpaper wallpaper) async {
+  Future<void> setFromWallhaven(Wallpaper wallpaper, {required List<String> tags}) async {
     final bytes = await _fitToScreen(await _wallhavenService.downloadWallpaper(wallpaper));
     await _wallpaperFile.writeAsBytes(bytes);
     _wallpaper = bytes;
     await _settingsService.setUnsplashAuthor(null);
     await _settingsService.setWallhavenLink(wallpaper.url.toString());
+    await _rememberOrigin("wallhaven", tags.join(", "));
+    await _settingsService.setDailyWallpaperEnabled(false);
     notifyListeners();
   }
 
@@ -138,6 +213,8 @@ class WallpaperService extends ChangeNotifier {
     _wallpaper = null;
     _settingsService.setUnsplashAuthor(null);
     _settingsService.setWallhavenLink(null);
+    _settingsService.setWallpaperOrigin(null, null);
+    _settingsService.setDailyWallpaperEnabled(false);
     _settingsService.setGradientUuid(fLauncherGradient.uuid);
     notifyListeners();
   }

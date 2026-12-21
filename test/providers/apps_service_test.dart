@@ -305,6 +305,7 @@ void main() {
     expect(devices!.single.name, "Remote");
     expect(devices.single.address, "00:11");
     expect(devices.single.type, "input");
+    expect(devices.single.connected, isFalse);
   });
 
   test("getPairedBluetoothDevices is null when the channel cannot read them", () async {
@@ -314,6 +315,24 @@ void main() {
     when(channel.getPairedBluetoothDevices()).thenAnswer((_) async => null);
 
     expect(await appsService.getPairedBluetoothDevices(), equals(null));
+  });
+
+  test("connectBluetoothDevice calls channel", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+    when(channel.connectBluetoothDevice("00:11")).thenAnswer((_) async => true);
+
+    expect(await appsService.connectBluetoothDevice("00:11"), isTrue);
+  });
+
+  test("openAccessoriesSettings calls channel", () async {
+    final channel = MockFLauncherChannel();
+    final database = MockFLauncherDatabase();
+    final appsService = await _buildInitialisedAppsService(channel, database, []);
+    when(channel.openAccessoriesSettings()).thenAnswer((_) async => true);
+
+    expect(await appsService.openAccessoriesSettings(), isTrue);
   });
 
   test("openBluetoothSettings calls channel", () async {

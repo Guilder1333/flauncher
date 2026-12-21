@@ -102,6 +102,25 @@ class WallpaperPanelPage extends StatelessWidget {
           },
         ),
         Spacer(),
+        Consumer<SettingsService>(
+          builder: (context, settingsService, _) {
+            final source = settingsService.wallpaperSource;
+            if (source == null || !settingsService.dailyWallpaperEnabled) {
+              return Container();
+            }
+            // a note while it is on; it is turned on and off from the Unsplash and Wallhaven pages
+            final query = settingsService.wallpaperQuery ?? "";
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                "New random wallpaper every day from ${source == "unsplash" ? "Unsplash" : "Wallhaven"}"
+                "${query.isEmpty ? "" : ": $query"}",
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            );
+          },
+        ),
         Selector<SettingsService, String?>(
           selector: (_, settingsService) => settingsService.wallhavenLink,
           builder: (context, link, _) => link == null

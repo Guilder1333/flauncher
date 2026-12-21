@@ -366,6 +366,22 @@ class MockFLauncherChannel extends _i1.Mock implements _i10.FLauncherChannel {
         returnValue: _i11.Future<List<dynamic>?>.value(),
       ) as _i11.Future<List<dynamic>?>);
   @override
+  _i11.Future<bool> connectBluetoothDevice(String? address) => (super.noSuchMethod(
+        Invocation.method(
+          #connectBluetoothDevice,
+          [address],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
+  _i11.Future<bool> openAccessoriesSettings() => (super.noSuchMethod(
+        Invocation.method(
+          #openAccessoriesSettings,
+          [],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(
           #openBluetoothSettings,
@@ -514,6 +530,23 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValue: false,
       ) as bool);
   @override
+  void dispose() => super.noSuchMethod(
+        Invocation.method(
+          #dispose,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+  @override
+  _i11.Future<void> refreshDailyWallpaperIfDue() => (super.noSuchMethod(
+        Invocation.method(
+          #refreshDailyWallpaperIfDue,
+          [],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
   _i11.Future<void> pickWallpaper() => (super.noSuchMethod(
         Invocation.method(
           #pickWallpaper,
@@ -523,10 +556,15 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
   @override
-  _i11.Future<void> randomFromUnsplash(String? query) => (super.noSuchMethod(
+  _i11.Future<void> randomFromUnsplash(
+    String? query, {
+    bool? daily = false,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #randomFromUnsplash,
           [query],
+          {#daily: daily},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
@@ -540,19 +578,29 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValue: _i11.Future<List<_i5.Photo>>.value(<_i5.Photo>[]),
       ) as _i11.Future<List<_i5.Photo>>);
   @override
-  _i11.Future<void> setFromUnsplash(_i5.Photo? photo) => (super.noSuchMethod(
+  _i11.Future<void> setFromUnsplash(
+    _i5.Photo? photo, {
+    required String? query,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #setFromUnsplash,
           [photo],
+          {#query: query},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
       ) as _i11.Future<void>);
   @override
-  _i11.Future<void> randomFromWallhaven(List<String>? tags) => (super.noSuchMethod(
+  _i11.Future<void> randomFromWallhaven(
+    List<String>? tags, {
+    bool? daily = false,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #randomFromWallhaven,
           [tags],
+          {#daily: daily},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
@@ -566,10 +614,15 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         returnValue: _i11.Future<List<_i6.Wallpaper>>.value(<_i6.Wallpaper>[]),
       ) as _i11.Future<List<_i6.Wallpaper>>);
   @override
-  _i11.Future<void> setFromWallhaven(_i6.Wallpaper? wallpaper) => (super.noSuchMethod(
+  _i11.Future<void> setFromWallhaven(
+    _i6.Wallpaper? wallpaper, {
+    required List<String>? tags,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #setFromWallhaven,
           [wallpaper],
+          {#tags: tags},
         ),
         returnValue: _i11.Future<void>.value(),
         returnValueForMissingStub: _i11.Future<void>.value(),
@@ -596,14 +649,6 @@ class MockWallpaperService extends _i1.Mock implements _i13.WallpaperService {
         Invocation.method(
           #removeListener,
           [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-  @override
-  void dispose() => super.noSuchMethod(
-        Invocation.method(
-          #dispose,
-          [],
         ),
         returnValueForMissingStub: null,
       );
@@ -698,6 +743,22 @@ class MockAppsService extends _i1.Mock implements _i16.AppsService {
         ),
         returnValue: _i11.Future<List<_i16.PairedBluetoothDevice>?>.value(),
       ) as _i11.Future<List<_i16.PairedBluetoothDevice>?>);
+  @override
+  _i11.Future<bool> connectBluetoothDevice(String? address) => (super.noSuchMethod(
+        Invocation.method(
+          #connectBluetoothDevice,
+          [address],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
+  @override
+  _i11.Future<bool> openAccessoriesSettings() => (super.noSuchMethod(
+        Invocation.method(
+          #openAccessoriesSettings,
+          [],
+        ),
+        returnValue: _i11.Future<bool>.value(false),
+      ) as _i11.Future<bool>);
   @override
   _i11.Future<void> openBluetoothSettings() => (super.noSuchMethod(
         Invocation.method(
@@ -1005,6 +1066,11 @@ class MockSettingsService extends _i1.Mock implements _i14.SettingsService {
         returnValue: false,
       ) as bool);
   @override
+  bool get dailyWallpaperEnabled => (super.noSuchMethod(
+        Invocation.getter(#dailyWallpaperEnabled),
+        returnValue: false,
+      ) as bool);
+  @override
   bool get hasListeners => (super.noSuchMethod(
         Invocation.getter(#hasListeners),
         returnValue: false,
@@ -1066,6 +1132,40 @@ class MockSettingsService extends _i1.Mock implements _i14.SettingsService {
   _i11.Future<void> setGradientUuid(String? value) => (super.noSuchMethod(
         Invocation.method(
           #setGradientUuid,
+          [value],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<void> setWallpaperOrigin(
+    String? source,
+    String? query,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setWallpaperOrigin,
+          [
+            source,
+            query,
+          ],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<void> setDailyWallpaperEnabled(bool? value) => (super.noSuchMethod(
+        Invocation.method(
+          #setDailyWallpaperEnabled,
+          [value],
+        ),
+        returnValue: _i11.Future<void>.value(),
+        returnValueForMissingStub: _i11.Future<void>.value(),
+      ) as _i11.Future<void>);
+  @override
+  _i11.Future<void> setDailyWallpaperLastChange(DateTime? value) => (super.noSuchMethod(
+        Invocation.method(
+          #setDailyWallpaperLastChange,
           [value],
         ),
         returnValue: _i11.Future<void>.value(),

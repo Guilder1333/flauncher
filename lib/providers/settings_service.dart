@@ -34,6 +34,10 @@ const _unsplashEnabledKey = "unsplash_enabled";
 const _unsplashAuthorKey = "unsplash_author";
 const _wallhavenKeyKey = "wallhaven_key";
 const _wallhavenLinkKey = "wallhaven_link";
+const _wallpaperSourceKey = "wallpaper_source";
+const _wallpaperQueryKey = "wallpaper_query";
+const _dailyWallpaperEnabledKey = "daily_wallpaper_enabled";
+const _dailyWallpaperLastChangeKey = "daily_wallpaper_last_change";
 
 class SettingsService extends ChangeNotifier {
   final SharedPreferences _sharedPreferences;
@@ -63,6 +67,21 @@ class SettingsService extends ChangeNotifier {
 
   /// Page of the current Wallhaven wallpaper, null when the wallpaper does not come from Wallhaven
   String? get wallhavenLink => _sharedPreferences.getString(_wallhavenLinkKey);
+
+  /// Where the current wallpaper comes from, "unsplash" or "wallhaven"; null for gradients and custom images
+  String? get wallpaperSource => _sharedPreferences.getString(_wallpaperSourceKey);
+
+  /// The query (Unsplash) or tags (Wallhaven) the current online wallpaper was found with
+  String? get wallpaperQuery => _sharedPreferences.getString(_wallpaperQueryKey);
+
+  /// Whether a new random wallpaper from [wallpaperSource] and [wallpaperQuery] is loaded every day
+  bool get dailyWallpaperEnabled => _sharedPreferences.getBool(_dailyWallpaperEnabledKey) ?? false;
+
+  /// When the wallpaper was last changed from an online source
+  DateTime? get dailyWallpaperLastChange {
+    final millis = _sharedPreferences.getInt(_dailyWallpaperLastChangeKey);
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
 
   SettingsService(
     this._sharedPreferences,
@@ -111,6 +130,30 @@ class SettingsService extends ChangeNotifier {
   Future<void> setGradientUuid(String value) async {
     await _sharedPreferences.setString(_gradientUuidKey, value);
     notifyListeners();
+  }
+
+  Future<void> setWallpaperOrigin(String? source, String? query) async {
+    if (source == null || query == null) {
+      await _sharedPreferences.remove(_wallpaperSourceKey);
+      await _sharedPreferences.remove(_wallpaperQueryKey);
+    } else {
+      await _sharedPreferences.setString(_wallpaperSourceKey, source);
+      await _sharedPreferences.setString(_wallpaperQueryKey, query);
+    }
+    notifyListeners();
+  }
+
+  Future<void> setDailyWallpaperEnabled(bool value) async {
+    await _sharedPreferences.setBool(_dailyWallpaperEnabledKey, value);
+    if (value) {
+      // the next change is a day from now
+      await _sharedPreferences.setInt(_dailyWallpaperLastChangeKey, DateTime.now().millisecondsSinceEpoch);
+    }
+    notifyListeners();
+  }
+
+  Future<void> setDailyWallpaperLastChange(DateTime value) async {
+    await _sharedPreferences.setInt(_dailyWallpaperLastChangeKey, value.millisecondsSinceEpoch);
   }
 
   Future<void> setWallhavenLink(String? value) async {

@@ -31,7 +31,9 @@ class PairedBluetoothDevice {
   /// "audio", "input" or "other"
   final String type;
 
-  PairedBluetoothDevice({required this.name, required this.address, required this.type});
+  final bool connected;
+
+  PairedBluetoothDevice({required this.name, required this.address, required this.type, this.connected = false});
 }
 
 class AppsService extends ChangeNotifier {
@@ -240,8 +242,13 @@ class AppsService extends ChangeNotifier {
                 name: device["name"] as String,
                 address: device["address"] as String,
                 type: device["type"] as String,
+                connected: device["connected"] as bool? ?? false,
               ))
           .toList();
+
+  Future<bool> connectBluetoothDevice(String address) => _fLauncherChannel.connectBluetoothDevice(address);
+
+  Future<bool> openAccessoriesSettings() => _fLauncherChannel.openAccessoriesSettings();
 
   Future<void> openBluetoothSettings() => _fLauncherChannel.openBluetoothSettings();
 

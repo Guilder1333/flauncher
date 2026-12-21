@@ -79,6 +79,30 @@ void main() {
     expect((devices![0] as Map)["name"], "Remote");
   });
 
+  test("connectBluetoothDevice", () async {
+    final channel = MethodChannel('me.efesser.flauncher/method');
+    channel.setMockMethodCallHandler((call) async {
+      if (call.method == "connectBluetoothDevice" && call.arguments == "00:11") {
+        return true;
+      }
+      fail("Unhandled method name");
+    });
+
+    expect(await FLauncherChannel().connectBluetoothDevice("00:11"), isTrue);
+  });
+
+  test("openAccessoriesSettings", () async {
+    final channel = MethodChannel('me.efesser.flauncher/method');
+    channel.setMockMethodCallHandler((call) async {
+      if (call.method == "openAccessoriesSettings") {
+        return true;
+      }
+      fail("Unhandled method name");
+    });
+
+    expect(await FLauncherChannel().openAccessoriesSettings(), isTrue);
+  });
+
   test("openBluetoothSettings", () async {
     final channel = MethodChannel('me.efesser.flauncher/method');
     bool called = false;

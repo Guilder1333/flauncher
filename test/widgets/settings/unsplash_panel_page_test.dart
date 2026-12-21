@@ -37,14 +37,44 @@ void main() {
     binding.platformDispatcher.textScaleFactorTestValue = 0.8;
   });
 
-  testWidgets("Selecting an Unsplash category calls WallpaperService", (tester) async {
+  testWidgets("A topic asks whether to set one wallpaper now", (tester) async {
     final wallpaperService = MockWallpaperService();
 
     await _pumpWidgetWithProviders(tester, wallpaperService);
 
     expect(find.text("Landscape"), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    verify(wallpaperService.randomFromUnsplash("landscape wallpaper"));
+    await tester.pumpAndSettle();
+    expect(find.text("Set one now"), findsOneWidget);
+    expect(find.text("New one every day"), findsOneWidget);
+    await tester.tap(find.text("Set one now"));
+    await tester.pumpAndSettle();
+
+    verify(wallpaperService.randomFromUnsplash("landscape wallpaper", daily: false));
+  });
+
+  testWidgets("A topic can be a new random wallpaper every day", (tester) async {
+    final wallpaperService = MockWallpaperService();
+
+    await _pumpWidgetWithProviders(tester, wallpaperService);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("New one every day"));
+    await tester.pumpAndSettle();
+
+    verify(wallpaperService.randomFromUnsplash("landscape wallpaper", daily: true));
+  });
+
+  testWidgets("Cancelling the choice changes nothing", (tester) async {
+    final wallpaperService = MockWallpaperService();
+
+    await _pumpWidgetWithProviders(tester, wallpaperService);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    verifyNever(wallpaperService.randomFromUnsplash(any, daily: anyNamed("daily")));
   });
 
   testWidgets("Searching on Unsplash shows results and calls WallpaperService on selection", (tester) async {
@@ -73,7 +103,7 @@ void main() {
       expect(find.text("Username"), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      verify(wallpaperService.setFromUnsplash(photo));
+      verify(wallpaperService.setFromUnsplash(photo, query: anyNamed("query")));
     });
   });
 }

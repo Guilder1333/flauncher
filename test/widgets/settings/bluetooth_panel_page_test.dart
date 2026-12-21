@@ -62,6 +62,43 @@ void main() {
     expect(find.text("Paired devices cannot be listed on this device."), findsOneWidget);
   });
 
+  testWidgets("selecting a device connects it", (tester) async {
+    final appsService =
+        await _pump(tester, [PairedBluetoothDevice(name: "Headphones", address: "AA:BB", type: "audio")]);
+    when(appsService.connectBluetoothDevice("AA:BB")).thenAnswer((_) async => true);
+
+    await tester.tap(find.text("Headphones"));
+    await tester.pump();
+    await tester.pump(Duration(seconds: 4));
+
+    verify(appsService.connectBluetoothDevice("AA:BB"));
+    verify(appsService.getPairedBluetoothDevices()).called(2); // reloaded afterwards
+  });
+
+  testWidgets("tells when the device cannot be connected", (tester) async {
+    final appsService =
+        await _pump(tester, [PairedBluetoothDevice(name: "Headphones", address: "AA:BB", type: "audio")]);
+    when(appsService.connectBluetoothDevice("AA:BB")).thenAnswer((_) async => false);
+
+    await tester.tap(find.text("Headphones"));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.textContaining("Could not connect to Headphones"), findsOneWidget);
+  });
+
+  testWidgets("a connected device is shown as connected and is not connected again", (tester) async {
+    final appsService =
+        await _pump(tester, [PairedBluetoothDevice(name: "Remote", address: "AA:BB", type: "input", connected: true)]);
+
+    expect(find.text("Connected"), findsOneWidget);
+    await tester.tap(find.text("Remote"));
+    await tester.pump();
+
+    verifyNever(appsService.connectBluetoothDevice(any));
+    expect(find.text("Remote is already connected."), findsOneWidget);
+  });
+
   testWidgets("'Pair new device' opens the pairing screen", (tester) async {
     final appsService = await _pump(tester, []);
 
